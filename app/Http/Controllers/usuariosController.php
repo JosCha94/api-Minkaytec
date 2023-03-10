@@ -44,7 +44,18 @@ class usuariosController extends Controller
             }
         } catch (Exception $e) {
             $msj = $e->getMessage();
-            return response()->json($msj);
+
+            if ($error = strrpos($msj, 'numero_documento_UNIQUE') != false) {
+                $msj = 'Ese numero de documento ya se encuemtra registrado en el sistema';
+            }elseif ($error = strrpos($msj, 'correo_UNIQUE') != false) {
+                $msj = 'Esa dirección de correo ya se encuemtra registrado en el sistema para un usuario';            
+            } else {
+                $msj = 'Ocurrio un error en la base de datos y no se puede registrar al usuario por el momento';
+            }
         }
+        return response()->json([
+            'estado' => 0,
+            'message' => $msj
+        ]);
     }
 }
