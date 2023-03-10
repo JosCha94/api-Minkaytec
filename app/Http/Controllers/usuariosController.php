@@ -30,7 +30,7 @@ class usuariosController extends Controller
                 $usuario->telefono = $request->telefono;
                 $usuario->correo = $request->correo;
                 $usuario->password = $request->password;
-
+                $usuario->save();
 
                 return response()->json([
                     'estado' => 1,
