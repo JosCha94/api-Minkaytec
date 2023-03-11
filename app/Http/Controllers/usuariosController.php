@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Usuarios;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Exception;
 
 class usuariosController extends Controller
@@ -22,6 +23,7 @@ class usuariosController extends Controller
         try {
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null && $request->password != null) {
 
+                // $des = Crypt::encrypt($request->description);
                 $usuario = new Usuarios;
                 $usuario->nombres = $request->nombres;
                 $usuario->apellidos = $request->apellidos;
