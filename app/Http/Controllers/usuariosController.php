@@ -6,6 +6,9 @@ use App\Models\Usuarios;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Exception;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 
 class usuariosController extends Controller
 {
@@ -23,7 +26,16 @@ class usuariosController extends Controller
         try {
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null && $request->password != null) {
 
-                // $des = Crypt::encrypt($request->description);
+                $request->validate([
+                    'nombres'=>'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
+                    'apellidos'=>'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
+                    'tipo_documento'=>'required|in:DNI,CARNET_EXTRANJERIA',
+                    'numero_documento'=>'required|digits_between:8,12',
+                    'telefono' => 'required|digits:9',
+                    'correo' => 'required|email',
+                    'password' => 'required|min:6|max:10|',
+                ]);               
+
                 $usuario = new Usuarios;
                 $usuario->nombres = $request->nombres;
                 $usuario->apellidos = $request->apellidos;
@@ -31,7 +43,7 @@ class usuariosController extends Controller
                 $usuario->numero_documento = $request->numero_documento;
                 $usuario->telefono = $request->telefono;
                 $usuario->correo = $request->correo;
-                $usuario->password = $request->password;
+                $usuario->password = Hash::make($request->password) ;
                 $usuario->save();
 
                 return response()->json([
@@ -55,9 +67,18 @@ class usuariosController extends Controller
                 $msj = 'Ocurrio un error en la base de datos y no se puede registrar al usuario por el momento';
             }
         }
-        return response()->json([
-            'estado' => 0,
-            'message' => $msj
-        ]);
     }
+
+    public function loginUsuario(Request $request){
+        $datos = $request->validate([
+            'correo' => ['required|email'],
+                    'password' => ['required'],
+        ]);
+
+        if(Auth::attempt($datos)){
+            $user = Auth::user();
+        }
+    }
+
+
 }
