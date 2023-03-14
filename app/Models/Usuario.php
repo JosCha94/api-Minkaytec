@@ -5,9 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Usuarios extends Model
+class Usuario extends Model
 {
     use HasFactory;
+
     protected $table = 'usuarios';
     protected $primaryKey = 'idUsuario';
 
@@ -19,5 +20,9 @@ class Usuarios extends Model
         'telefono',
         'correo',
         'password',
-    ];    
+    ];
+    
+    protected $hidden = [
+        'password',
+    ];
 }
