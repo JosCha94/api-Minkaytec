@@ -1,8 +1,8 @@
 <?php
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\TecnicoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -14,9 +14,29 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
 
+// USUARIOS
 Route::get('/usuarios',[UsuarioController::class,'obtenerUsuarios']);
 Route::post('/usuariocreate',[UsuarioController::class,'crearUsuario']);
+Route::post('/usuariologin',[UsuarioController::class,'loginUsuario']);
+Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
+Route::put('/usuarioupdate',[UsuarioController::class,'updateUsuario']);
+Route::put('/usuarioupdatepass',[UsuarioController::class,'updatePassUsuario']);
+// Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
+Route::post('/solicitudcreate',[UsuarioController::class,'crearSolicitud']);
+
+// Route::get('/usuariologout',[UsuarioController::class,'logoutUsuario']);
+// TECNICOS
+Route::get('/tecnico',[TecnicoController::class,'obtenerTecnicos']);
+
+Route::group(['middleware' =>['auth:sanctum']], function(){
+    Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
+    Route::post('/usuariologout',[UsuarioController::class,'logoutUsuario']);
+
+});
+
+
+
+// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+//     return $request->user();
+// });
