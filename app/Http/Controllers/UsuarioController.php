@@ -247,7 +247,7 @@ class UsuarioController extends Controller
     public function logoutUsuario(Request $request)
     {
         try {
-            Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
+            // Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
 
             Auth::logout();
             $cookie = Cookie::forget('cookie_token');
