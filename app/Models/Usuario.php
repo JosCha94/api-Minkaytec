@@ -24,9 +24,19 @@ class Usuario extends Authenticatable
         'telefono',
         'correo',
         'password',
+        'estado',
+        'ocupado',
     ];
-    
+
     protected $hidden = [
-        'password',
+        'password', 'remember_token',
     ];
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+    ];
+
+    public function Roles()
+    {
+        return $this->belongsToMany(Rol::class, 'usuario_rol', 'idUsuario', 'idRol')->withPivot('estado')->withTimestamps();
+    }
 }
