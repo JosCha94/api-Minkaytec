@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Usuario;
+use App\Http\Controllers\UsuarioRolController;
 use Illuminate\Http\Request;
 use Exception;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,13 @@ use Illuminate\Support\Facades\Cookie;
 
 class UsuarioController extends Controller
 {
+    // protected $UserRolController;
+
+    // public function __construct(UsuarioRolController $usuarioRolController)
+    // {
+    //     $this->UserRolController = $usuarioRolController;
+    // }
+
     public function obtenerUsuarios()
     {
         $usuarios = Usuario::all();
@@ -23,7 +31,7 @@ class UsuarioController extends Controller
         return json_encode($usuarios);
     }
 
-    public function crearUsuario(Request $request)
+    public function crearUsuario(Request $request, UsuarioRolController $usuarioRolController)
     {
         try {
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null && $request->password != null) {
@@ -48,9 +56,13 @@ class UsuarioController extends Controller
                 $usuario->password = Hash::make($request->password);
                 $usuario->save();
 
+                 $user_id = $usuario->idUsuario;
+
+                $usuarioRolController->store($user_id, 2);
+
                 return response()->json([
                     'estado' => 1,
-                    'message' => 'Se agrego al usuario'
+                    'message' => 'Se creo al usuario'
                 ], 201);
             } else {
                 return response()->json([
@@ -62,12 +74,12 @@ class UsuarioController extends Controller
             $msj = $e->getMessage();
             $code = $e->getCode();
 
-            if ($error = strrpos($msj, 'numero_documento_UNIQUE') != false) {
+            if ($error = strrpos($msj, 'usuarios_numero_documento_unique') != false) {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'Ese numero de documento ya se encuemtra registrado en el sistema'
                 ]);
-            } elseif ($error = strrpos($msj, 'correo_UNIQUE') != false) {
+            } elseif ($error = strrpos($msj, 'usuarios_correo_unique') != false) {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'Esa dirección de correo ya se encuemtra registrado en el sistema para un usuario'
@@ -247,7 +259,7 @@ class UsuarioController extends Controller
     public function logoutUsuario(Request $request)
     {
         try {
-            Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
+            // Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
 
             Auth::logout();
             $cookie = Cookie::forget('cookie_token');

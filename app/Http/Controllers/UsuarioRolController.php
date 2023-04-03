@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\UsuarioRol;
 use Illuminate\Http\Request;
+use Exception;
 
 class UsuarioRolController extends Controller
 {
@@ -33,9 +34,34 @@ class UsuarioRolController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store($user_id, $rol_id)
     {
-        //
+        try {
+
+            if ($user_id != '' && $rol_id != '') {
+                $UsuarioRol = UsuarioRol::create([
+                    'idUsuario' => $user_id,
+                    'idRol' => $rol_id,
+                ]);
+                return response()->json([
+                    'estado' => 1,
+                    'message' => 'Se agrego rol al usuario'
+                ], 201);
+            }else{
+                return response()->json([
+                    'estado' => 0,
+                    'message' => 'Datos incompletos'
+                ], 400);
+            }
+            
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+            return response()->json([
+                'estado' => 0,
+                'message' => $msj
+            ]);
+        }
     }
 
     /**
