@@ -256,6 +256,7 @@ class UsuarioController extends Controller
                 'estado' => 1,
                 'message' => 'se borro'
             ], 201);
+
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
