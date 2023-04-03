@@ -20,5 +20,10 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
+        $this->call([
+            rolSeed::class,
+            usuarioSeed::class,
+            usuariorolSeed::class,
+        ]);
     }
 }

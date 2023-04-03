@@ -64,6 +64,7 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\Usuario::class,
         ],
+        'username'=>'correo',
 
         // 'users' => [
         //     'driver' => 'database',
