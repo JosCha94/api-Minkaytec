@@ -31,7 +31,7 @@ class UsuarioController extends Controller
                 $request->validate([
                     'nombres' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
                     'apellidos' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
-                    'tipo_documento' => 'required|in:DNI,CARNET_EXTRANJERIA',
+                    'tipo_documento' => 'required|in:DNI,CARNET_EXTRANJERIA,RUC',
                     'numero_documento' => 'required|digits_between:8,12',
                     'telefono' => 'required|digits:9',
                     'correo' => 'required|email',
