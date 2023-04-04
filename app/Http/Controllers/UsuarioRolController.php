@@ -34,11 +34,13 @@ class UsuarioRolController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store($user_id, $rol_id, Request $request)
-    {
+    // public function store($user_id, $rol_id, Request $request)
+    // {
+        public function store($user_id= null, $rol_id= null, Request $request)
+        {
         try {
 
-            if ($user_id != '' && $rol_id != '') {
+            if ($user_id != null && $rol_id != null) {
                 $UsuarioRol = UsuarioRol::create([
                     'idUsuario' => $user_id,
                     'idRol' => $rol_id,

@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\SolicitudController;
+use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
 use App\Http\Controllers\TecnicoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -26,7 +27,8 @@ Route::put('/usuarioupdatepass',[UsuarioController::class,'updatePassUsuario']);
 // Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
 
 // SOLICITUD
-Route::post('/solicitudcreate',[SolicitudController::class,'crearSolicitud']);
+Route::post('/solicitudcreate',[SolicitudController::class,'store']);
+Route::post('/solicitudtecnico',[SolicitudUsuarioRolTecnicoController::class,'store']);
 
 // Route::get('/usuariologout',[UsuarioController::class,'logoutUsuario']);
 // TECNICOS

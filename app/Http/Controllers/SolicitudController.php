@@ -1,11 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
 use App\Models\Solicitud;
 use Illuminate\Http\Request;
 use Exception;
 use Illuminate\Support\Facades\DB;
+
 
 class SolicitudController extends Controller
 {
@@ -35,9 +36,10 @@ class SolicitudController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(Request $request, SolicitudUsuarioRolTecnicoController $SoliUsrRolTec )
     {
         try {
+            DB::beginTransaction();
             // $datos = $request->validate([
             //     'servicio' => 'required|in:Reparación,Mantenimiento,Instalacion de Programas',
             //     'equipo' => 'required|in:Computadora,LapTop,Tablet,SmartPhone',
@@ -65,8 +67,13 @@ class SolicitudController extends Controller
             // $solicitud->fecha_hora='9999-12-31 23:59:59';
             // $solicitud->save();
 
+            $SoliUsrRolTec->store($request, 2, 2,);
+                DB::commit();
+                
             return json_encode('Solicitud creada');
         } catch (Exception $e) {
+            DB::rollback();
+
             $msj = $e->getMessage();
             return json_encode('Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente');
             // return $msj;
