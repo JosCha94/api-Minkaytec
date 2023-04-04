@@ -34,7 +34,7 @@ class UsuarioRolController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store($user_id, $rol_id)
+    public function store($user_id, $rol_id, Request $request)
     {
         try {
 
@@ -42,6 +42,15 @@ class UsuarioRolController extends Controller
                 $UsuarioRol = UsuarioRol::create([
                     'idUsuario' => $user_id,
                     'idRol' => $rol_id,
+                ]);
+                return response()->json([
+                    'estado' => 1,
+                    'message' => 'Se agrego rol al usuario'
+                ], 201);
+            }elseif($request->id != '' && $request->rol != '') {
+                $UsuarioRol = UsuarioRol::create([
+                    'idUsuario' => $request->id,
+                    'idRol' => $request->rol,
                 ]);
                 return response()->json([
                     'estado' => 1,
@@ -59,7 +68,8 @@ class UsuarioRolController extends Controller
             $code = $e->getCode();
             return response()->json([
                 'estado' => 0,
-                'message' => $msj
+                // 'message' => $msj
+                'message' => 'No se pudo completar la operacion'
             ]);
         }
     }

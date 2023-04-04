@@ -34,6 +34,7 @@ class UsuarioController extends Controller
     public function crearUsuario(Request $request, UsuarioRolController $usuarioRolController)
     {
         try {
+            DB::beginTransaction();
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null && $request->password != null) {
 
                 $request->validate([
@@ -56,9 +57,10 @@ class UsuarioController extends Controller
                 $usuario->password = Hash::make($request->password);
                 $usuario->save();
 
-                 $user_id = $usuario->idUsuario;
+                // $user_id = $usuario->idUsuario;
 
-                $usuarioRolController->store($user_id, 2);
+                $usuarioRolController->store($usuario->idUsuario, 2, $request);
+                DB::commit();
 
                 return response()->json([
                     'estado' => 1,
@@ -71,6 +73,9 @@ class UsuarioController extends Controller
                 ], 400);
             }
         } catch (Exception $e) {
+
+            DB::rollback();
+
             $msj = $e->getMessage();
             $code = $e->getCode();
 
@@ -87,7 +92,8 @@ class UsuarioController extends Controller
             } else {
                 return response()->json([
                     'estado' => 0,
-                    'message' => $msj
+                    'message' => 'No se ha podido crear al usuario, intentelo mas tarde'
+                    // 'message' => $msj
                 ]);
             }
         }
@@ -268,7 +274,6 @@ class UsuarioController extends Controller
                 'estado' => 1,
                 'message' => 'se borro'
             ], 201);
-
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
