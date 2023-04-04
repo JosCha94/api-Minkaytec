@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SolicitudUsuarioRol;
+use App\Models\SolicitudUsuarioRolTecnico;
 use Illuminate\Http\Request;
 
-class SolicitudUsuarioRolController extends Controller
+class SolicitudUsuarioRolTecnicoController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -41,10 +41,10 @@ class SolicitudUsuarioRolController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\SolicitudUsuarioRol  $solicitudUsuarioRol
+     * @param  \App\Models\SolicitudUsuarioRolTecnico  $solicitudUsuarioRolTecnico
      * @return \Illuminate\Http\Response
      */
-    public function show(SolicitudUsuarioRol $solicitudUsuarioRol)
+    public function show(SolicitudUsuarioRolTecnico $solicitudUsuarioRolTecnico)
     {
         //
     }
@@ -52,10 +52,10 @@ class SolicitudUsuarioRolController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\SolicitudUsuarioRol  $solicitudUsuarioRol
+     * @param  \App\Models\SolicitudUsuarioRolTecnico  $solicitudUsuarioRolTecnico
      * @return \Illuminate\Http\Response
      */
-    public function edit(SolicitudUsuarioRol $solicitudUsuarioRol)
+    public function edit(SolicitudUsuarioRolTecnico $solicitudUsuarioRolTecnico)
     {
         //
     }
@@ -64,10 +64,10 @@ class SolicitudUsuarioRolController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\SolicitudUsuarioRol  $solicitudUsuarioRol
+     * @param  \App\Models\SolicitudUsuarioRolTecnico  $solicitudUsuarioRolTecnico
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, SolicitudUsuarioRol $solicitudUsuarioRol)
+    public function update(Request $request, SolicitudUsuarioRolTecnico $solicitudUsuarioRolTecnico)
     {
         //
     }
@@ -75,10 +75,10 @@ class SolicitudUsuarioRolController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\SolicitudUsuarioRol  $solicitudUsuarioRol
+     * @param  \App\Models\SolicitudUsuarioRolTecnico  $solicitudUsuarioRolTecnico
      * @return \Illuminate\Http\Response
      */
-    public function destroy(SolicitudUsuarioRol $solicitudUsuarioRol)
+    public function destroy(SolicitudUsuarioRolTecnico $solicitudUsuarioRolTecnico)
     {
         //
     }

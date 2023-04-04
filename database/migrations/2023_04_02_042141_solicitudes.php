@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('servicio', 255);
             $table->enum('equipo', ['Computadora', 'LapTop', 'Tablet', 'SmartPhone']);
             $table->enum('modo_atencion', ['Remoto', 'A domicilio']);
-            $table->text('descripcion');
+            $table->text('detalle_problema');
             $table->string('direccion', 255);
             $table->dateTime('fecha_hora');
             $table->enum('estado', ['Aceptada', 'Sin aceptar'])->nullable()->default('Sin aceptar');
