@@ -19,10 +19,10 @@ return new class extends Migration
             $table->boolean('estado')->default(1);
             $table->timestamps();
 
-            $table->foreign('idEspecialidad')->references('idEspecialidad')->on('especialidades')->onDelete('cascade')->onUpdate('cascade');
-            $table->foreign('UsuarioRolPk')->references('idUsuarioRol')->on('usuario_rol')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreign('idEspecialidad')->references('idEspecialidad')->on('especialidades')->onDelete('no action')->onUpdate('no action');
+            $table->foreign('UsuarioRolPk')->references('idUsuarioRol')->on('usuario_rol')->onDelete('no action')->onUpdate('no action');
 
-            $table->primary(['UsuarioRolPk', 'idEspecialidad']);
+            $table->unique(['UsuarioRolPk', 'idEspecialidad']);
         });
     }
 

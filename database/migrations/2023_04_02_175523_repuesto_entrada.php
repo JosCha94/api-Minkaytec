@@ -14,6 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('repuesto_entrada', function (Blueprint $table) {
+            $table->id('idRepuestoEntrada');
             $table->unsignedBigInteger('idRepuesto');
             $table->unsignedBigInteger('idEntrada');
             $table->decimal('precio', 16, 2);
@@ -21,13 +22,13 @@ return new class extends Migration
             $table->decimal('subtotal', 16, 2);
             $table->timestamps();
 
-            $table->primary(['idRepuesto', 'idEntrada']);
+            $table->unique(['idRepuesto', 'idEntrada']);
 
             $table->foreign('idRepuesto')->references('idRepuesto')->on('repuestos')
-                ->onDelete('cascade')->onUpdate('cascade');
+                ->onDelete('no action')->onUpdate('no action');
 
             $table->foreign('idEntrada')->references('idEntrada')->on('entradas')
-                ->onDelete('cascade')->onUpdate('cascade');
+                ->onDelete('no action')->onUpdate('no action');
         });
     }
 
