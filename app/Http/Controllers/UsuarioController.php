@@ -99,6 +99,8 @@ class UsuarioController extends Controller
         }
     }
 
+    // SESION USER
+
     public function loginUsuario(Request $request)
     {
         try {
@@ -121,6 +123,29 @@ class UsuarioController extends Controller
         } catch (Exception $e) {
             $msj = $e->getMessage();
             return $msj;
+        }
+    }
+
+    public function logoutUsuario(Request $request)
+    {
+        try {
+            // Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
+
+            Auth::logout();
+            $cookie = Cookie::forget('cookie_token');
+
+            return response()->json([
+                'estado' => 1,
+                'message' => 'se borro'
+            ], 201);
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+
+            return response()->json([
+                'estado' => 0,
+                'message' => $msj
+            ]);
         }
     }
 
@@ -235,26 +260,4 @@ class UsuarioController extends Controller
         }
     }
 
-    public function logoutUsuario(Request $request)
-    {
-        try {
-            // Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
-
-            Auth::logout();
-            $cookie = Cookie::forget('cookie_token');
-
-            return response()->json([
-                'estado' => 1,
-                'message' => 'se borro'
-            ], 201);
-        } catch (Exception $e) {
-            $msj = $e->getMessage();
-            $code = $e->getCode();
-
-            return response()->json([
-                'estado' => 0,
-                'message' => $msj
-            ]);
-        }
-    }
 }
