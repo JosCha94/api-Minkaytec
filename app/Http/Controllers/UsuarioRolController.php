@@ -36,7 +36,7 @@ class UsuarioRolController extends Controller
      */
     // public function store($user_id, $rol_id, Request $request)
     // {
-        public function store($user_id= null, $rol_id= null, Request $request)
+        public function store(Request $request, $user_id= null, $rol_id= null)
         {
         try {
 
@@ -49,9 +49,9 @@ class UsuarioRolController extends Controller
                     'estado' => 1,
                     'message' => 'Se agrego rol al usuario'
                 ], 201);
-            }elseif($request->id != '' && $request->rol != '') {
+            }elseif($request->user != '' && $request->rol != '') {
                 $UsuarioRol = UsuarioRol::create([
-                    'idUsuario' => $request->id,
+                    'idUsuario' => $request->user,
                     'idRol' => $request->rol,
                 ]);
                 return response()->json([
@@ -105,9 +105,43 @@ class UsuarioRolController extends Controller
      * @param  \App\Models\UsuarioRol  $usuarioRol
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, UsuarioRol $usuarioRol)
+    public function update(Request $request, $userRol_id= null, $estado= null)
     {
-        //
+        //         
+        try {
+
+            if ($userRol_id != null && $estado != null) {
+                $UsuarioRol = UsuarioRol::find($userRol_id);
+                $UsuarioRol->estado = $estado;
+                $UsuarioRol->save();
+                return response()->json([
+                    'estado' => 1,
+                    'message' => 'Se cambio el estado del rol al usuario'
+                ], 201);
+            }elseif($request->userRol != '' && $request->estado != '') {
+                $UsuarioRol = UsuarioRol::find($request->userRol);
+                $UsuarioRol->estado = $request->estado;
+                $UsuarioRol->save();
+                return response()->json([
+                    'estado' => 1,
+                    'message' => 'Se cambio el estado del rol al usuario'
+                ], 201);
+            }else{
+                return response()->json([
+                    'estado' => 0,
+                    'message' => 'No se pudo cambiar el estado del rol al usuario'
+                ], 400);
+            }
+            
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+            return response()->json([
+                'estado' => 0,
+                // 'message' => $msj
+                'message' => 'No se pudo completar la operacion'
+            ]);
+        }
     }
 
     /**

@@ -59,7 +59,7 @@ class UsuarioController extends Controller
 
                 // $user_id = $usuario->idUsuario;
 
-                $usuarioRolController->store($usuario->idUsuario, 2, $request);
+                $usuarioRolController->store($request,$usuario->idUsuario, 2);
                 DB::commit();
 
                 return response()->json([

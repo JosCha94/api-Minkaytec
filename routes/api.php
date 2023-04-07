@@ -3,6 +3,7 @@ use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
 use App\Http\Controllers\TecnicoController;
+use App\Http\Controllers\UsuarioRolController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 /*
@@ -26,11 +27,16 @@ Route::put('/usuarioupdate',[UsuarioController::class,'updateUsuario']);
 Route::put('/usuarioupdatepass',[UsuarioController::class,'updatePassUsuario']);
 // Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
 
+// USUARIO_ROL
+Route::post('/userrolcreate',[UsuarioRolController::class,'store']);
+Route::put('/userrolupdate',[UsuarioRolController::class,'update']);
+
 // SOLICITUD
 Route::post('/solicitudcreate',[SolicitudController::class,'store']);
 Route::post('/solicitudtecnico',[SolicitudUsuarioRolTecnicoController::class,'store']);
 
 // Route::get('/usuariologout',[UsuarioController::class,'logoutUsuario']);
+
 // TECNICOS
 Route::get('/tecnico',[TecnicoController::class,'obtenerTecnicos']);
 
