@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('compendios_actividades', function (Blueprint $table) {
-            $table->id('idCompendioActividade');
+            $table->id('idCompendioActividad');
             $table->unsignedBigInteger('idActividad');
             $table->unsignedBigInteger('idImagen');
             $table->unsignedBigInteger('idCita');
