@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('citas', function (Blueprint $table) {
             $table->id('idCita');
             $table->unsignedBigInteger('idSolicitudUsrRol');
-            $table->foreign('idSolicitudUsrRol')->references('idSoliUsrRol')->on('solicitud_usuario_rol');
+            $table->foreign('idSolicitudUsrRol')->references('idSoliUsrRol')->on('solicitud_usuario_rol_tecnico');
             $table->date('fecha_cita');
             $table->time('hora_inicio')->nullable();
             $table->time('hora_fin')->nullable();

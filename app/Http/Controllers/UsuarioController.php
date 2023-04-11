@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Usuario;
+use App\Http\Controllers\UsuarioRolController;
 use Illuminate\Http\Request;
 use Exception;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,13 @@ use Illuminate\Support\Facades\Cookie;
 
 class UsuarioController extends Controller
 {
+    // protected $UserRolController;
+
+    // public function __construct(UsuarioRolController $usuarioRolController)
+    // {
+    //     $this->UserRolController = $usuarioRolController;
+    // }
+
     public function obtenerUsuarios()
     {
         $usuarios = Usuario::all();
@@ -23,15 +31,16 @@ class UsuarioController extends Controller
         return json_encode($usuarios);
     }
 
-    public function crearUsuario(Request $request)
+    public function crearUsuario(Request $request, UsuarioRolController $usuarioRolController)
     {
         try {
+            DB::beginTransaction();
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null && $request->password != null) {
 
                 $request->validate([
                     'nombres' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
                     'apellidos' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
-                    'tipo_documento' => 'required|in:DNI,CARNET_EXTRANJERIA',
+                    'tipo_documento' => 'required|in:DNI,CARNET_EXTRANJERIA,RUC',
                     'numero_documento' => 'required|digits_between:8,12',
                     'telefono' => 'required|digits:9',
                     'correo' => 'required|email',
@@ -48,9 +57,14 @@ class UsuarioController extends Controller
                 $usuario->password = Hash::make($request->password);
                 $usuario->save();
 
+                // $user_id = $usuario->idUsuario;
+
+                $usuarioRolController->store($request,$usuario->idUsuario, 2);
+                DB::commit();
+
                 return response()->json([
                     'estado' => 1,
-                    'message' => 'Se agrego al usuario'
+                    'message' => 'Se creo al usuario'
                 ], 201);
             } else {
                 return response()->json([
@@ -59,15 +73,18 @@ class UsuarioController extends Controller
                 ], 400);
             }
         } catch (Exception $e) {
+
+            DB::rollback();
+
             $msj = $e->getMessage();
             $code = $e->getCode();
 
-            if ($error = strrpos($msj, 'numero_documento_UNIQUE') != false) {
+            if ($error = strrpos($msj, 'usuarios_numero_documento_unique') != false) {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'Ese numero de documento ya se encuemtra registrado en el sistema'
                 ]);
-            } elseif ($error = strrpos($msj, 'correo_UNIQUE') != false) {
+            } elseif ($error = strrpos($msj, 'usuarios_correo_unique') != false) {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'Esa dirección de correo ya se encuemtra registrado en el sistema para un usuario'
@@ -75,11 +92,14 @@ class UsuarioController extends Controller
             } else {
                 return response()->json([
                     'estado' => 0,
-                    'message' => $msj
+                    'message' => 'No se ha podido crear al usuario, intentelo mas tarde'
+                    // 'message' => $msj
                 ]);
             }
         }
     }
+
+    // SESION USER
 
     public function loginUsuario(Request $request)
     {
@@ -106,30 +126,26 @@ class UsuarioController extends Controller
         }
     }
 
-    public function crearSolicitud(Request $request)
+    public function logoutUsuario(Request $request)
     {
         try {
-            // $datos = $request->validate([
-            //     'servicio' => 'required|in:Reparación,Mantenimiento,Instalacion de Programas',
-            //     'equipo' => 'required|in:Computadora,LapTop,Tablet,SmartPhone',
-            //     'atencion' => 'required|in:Remoto,A domicilio',
-            //     'descripcion' => 'required',
-            //     'direccion' => 'required',
-            //     'fecha_hora' => 'nullable',
-            //     'idTecnico' => 'nullable',
-            //     'idRolTec' => 'nullable',
-            // ]);
+            // Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
 
-            // $services = implode(',', $request->servicio);
-            $services = ('Reparacion,Mantenimiento');
+            Auth::logout();
+            $cookie = Cookie::forget('cookie_token');
 
-            $sql = "INSERT INTO `solicitudes`(`idUser`, `servicio`, `equipo`, `modo_atencion`, `descripcion`, `direccion`, `fecha_hora`,`created_at`, `updated_at`) VALUES ( $request->id,'$services','Laptop','A domicilio','Esta malita','En mi casa','9999-12-31 23:59:59',CURRENT_TIMESTAMP(),CURRENT_TIMESTAMP())";
-            $solicitud = DB::select($sql);
-            return json_encode('Solicitud creada');
+            return response()->json([
+                'estado' => 1,
+                'message' => 'se borro'
+            ], 201);
         } catch (Exception $e) {
             $msj = $e->getMessage();
-            return json_encode('Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente');
-            // return $msj;
+            $code = $e->getCode();
+
+            return response()->json([
+                'estado' => 0,
+                'message' => $msj
+            ]);
         }
     }
 
@@ -244,26 +260,4 @@ class UsuarioController extends Controller
         }
     }
 
-    public function logoutUsuario(Request $request)
-    {
-        try {
-            Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
-
-            Auth::logout();
-            $cookie = Cookie::forget('cookie_token');
-
-            return response()->json([
-                'estado' => 1,
-                'message' => 'se borro'
-            ], 201);
-        } catch (Exception $e) {
-            $msj = $e->getMessage();
-            $code = $e->getCode();
-
-            return response()->json([
-                'estado' => 0,
-                'message' => $msj
-            ]);
-        }
-    }
 }

@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('solicitud_usuario_rol', function (Blueprint $table) {
+        Schema::create('solicitud_usuario_rol_tecnico', function (Blueprint $table) {
             $table->id('idSoliUsrRol');
             $table->unsignedBigInteger('idSolicitud');
             $table->unsignedBigInteger('TecnicoPK');

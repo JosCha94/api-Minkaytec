@@ -14,18 +14,17 @@ return new class extends Migration
     public function up()
     {
         Schema::create('repuesto_entrada_devolucion', function (Blueprint $table) {
-            $table->unsignedBigInteger('idRepuesto');
-            $table->unsignedBigInteger('idEntrada');
+            $table->unsignedBigInteger('idRepuEntrada');
             $table->unsignedBigInteger('idDevolucion');
             $table->timestamps();
 
-            $table->primary(['idRepuesto', 'idEntrada', 'idDevolucion']);
+            $table->unique(['idRepuEntrada', 'idDevolucion']);
 
-            $table->foreign(['idRepuesto', 'idEntrada'])->references(['idRepuesto', 'idEntrada'])->on('repuesto_entrada')
-                ->onDelete('cascade')->onUpdate('cascade');
+            $table->foreign(['idRepuEntrada'])->references(['idRepuestoEntrada'])->on('repuesto_entrada')
+                ->onDelete('no action')->onUpdate('no action');
 
             $table->foreign('idDevolucion')->references('idDevolucion')->on('devoluciones')
-                ->onDelete('cascade')->onUpdate('cascade');
+                ->onDelete('no action')->onUpdate('no action');
         });
     }
 

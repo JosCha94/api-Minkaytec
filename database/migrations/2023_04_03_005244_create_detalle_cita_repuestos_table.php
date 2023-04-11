@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('detalle_cita_repuesto', function (Blueprint $table) {
-            $table->id();
+
             $table->unsignedBigInteger('idRepuesto');
             $table->unsignedBigInteger('idCita');
             $table->decimal('precio_real', 8, 2);
@@ -22,8 +22,8 @@ return new class extends Migration
             $table->decimal('subtotal', 8, 2);
             $table->timestamps();
 
-            $table->foreign('idRepuesto')->references('idRepuesto')->on('repuestos')->onDelete('cascade');
-            $table->foreign('idCita')->references('idCita')->on('citas')->onDelete('cascade');
+            $table->foreign('idRepuesto')->references('idRepuesto')->on('repuestos')->onDelete('no action');
+            $table->foreign('idCita')->references('idCita')->on('citas')->onDelete('no action');
         });
     }
 
