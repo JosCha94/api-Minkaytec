@@ -20,7 +20,8 @@ class Solicitud extends Model
         'modo_atencion',
         'descripcion',
         'direccion',
-        'fecha_hora',
+        'fecha',
+        'hora',
         'estado',
     ];
 

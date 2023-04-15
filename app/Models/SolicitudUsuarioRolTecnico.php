@@ -5,12 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class SolicitudUsuarioRol extends Model
+class SolicitudUsuarioRolTecnico extends Model
 {
     use HasFactory;
 
-    protected $table = 'solicitud_usuario_rol';
-
+    protected $table = 'solicitud_usuario_rol_tecnico';
     protected $primaryKey = 'idSoliUsrRol';
 
     protected $fillable = [
@@ -18,6 +17,8 @@ class SolicitudUsuarioRol extends Model
         'TecnicoPK',
         'estado',
         'observaciones',
+
+
     ];
 
     public $timestamps = true;

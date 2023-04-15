@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Cita;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Exception; 
 
 class CitaController extends Controller
 {
@@ -35,7 +37,33 @@ class CitaController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            // $services = implode(',', $request->servicio);
+          $request->validate([
+                'SoliUsr_id' => 'required',
+                'fecha' => 'required',
+                'hora_inicio' => 'required',
+            ]);
+
+            
+            $SoliUsr_id = $request->SoliUsr_id;
+            $fecha = $request->fecha;
+            $hora_inicio = $request->hora_inicio;
+
+        
+            $result = DB::select('CALL SP_createCita(?, ?, ?, @resp)',
+                                    array($SoliUsr_id,$fecha, $hora_inicio));
+        
+            $response = DB::select('SELECT @resp AS respuesta');
+            $respuesta = $response[0]->respuesta;
+        
+            return json_encode($respuesta);
+        } catch (Exception $e) {           
+
+            $msj = $e->getMessage();
+            return json_encode('Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente');
+            // return $msj;
+        }
     }
 
     /**

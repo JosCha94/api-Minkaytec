@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cookie;
 
 
-
 class UsuarioController extends Controller
 {
     // protected $UserRolController;
@@ -24,10 +23,12 @@ class UsuarioController extends Controller
 
     public function obtenerUsuarios()
     {
-        $usuarios = Usuario::all();
-        //         return response()->json([
-        //     'usuarios' => $usuarios
-        // ]);
+        // $usuarios = Usuario::all();
+        // //         return response()->json([
+        // //     'usuarios' => $usuarios
+        // // ]);
+        $sql = "CALL SP_Usuarios";
+        $usuarios = DB::select($sql);
         return json_encode($usuarios);
     }
 
@@ -59,7 +60,7 @@ class UsuarioController extends Controller
 
                 // $user_id = $usuario->idUsuario;
 
-                $usuarioRolController->store($request,$usuario->idUsuario, 2);
+                $usuarioRolController->store($request, $usuario->idUsuario, 2);
                 DB::commit();
 
                 return response()->json([
@@ -110,9 +111,13 @@ class UsuarioController extends Controller
             ]);
 
             if (Auth::attempt($datos)) {
-                // $user = Auth::user();
-                $user = Usuario::where('correo', $request->correo)->first();
-                $token = $user->createToken('token')->plainTextToken;
+                // $user = Auth::user()->idUsuario;
+                // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
+                $user = Usuario::find(Auth::user()->idUsuario);
+                $expira = now();
+                $expira->modify('+1 hours');
+                $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
+
                 $cookie = cookie('cookie_token', $token, 60 * 24);
                 return response(["token" => $token])->withoutCookie($cookie);
                 // return response(Auth::user());
@@ -129,14 +134,15 @@ class UsuarioController extends Controller
     public function logoutUsuario(Request $request)
     {
         try {
-            // Auth::user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
-
-            Auth::logout();
+            // $request->user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
+            // $request->user()->currentAccessToken()->delete();
+            $request->user()->tokens()->delete();
+            // Auth::logout();
             $cookie = Cookie::forget('cookie_token');
 
             return response()->json([
                 'estado' => 1,
-                'message' => 'se borro'
+                'message' => 'CHau'
             ], 201);
         } catch (Exception $e) {
             $msj = $e->getMessage();
@@ -168,20 +174,20 @@ class UsuarioController extends Controller
     public function updateUsuario(Request $request)
     {
         try {
-            $usuario = Usuario::find($request->id);
-
+            
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null) {
 
-                // $request->validate([
-                //     'nombres' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
-                //     'apellidos' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
-                //     'tipo_documento' => 'required|in:DNI,CARNET_EXTRANJERIA',
-                //     'numero_documento' => 'required|digits_between:8,12',
-                //     'telefono' => 'required|digits:9',
-                //     'correo' => 'required|email',
-                //     'password' => 'required|min:6|max:10|',
-                // ]);
+                $request->validate([
+                    'nombres' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
+                    'apellidos' => 'required|regex:([A-Z][a-záéíóúñ]+[\s]?)',
+                    'tipo_documento' => 'required|in:DNI,CARNET_EXTRANJERIA',
+                    'numero_documento' => 'required|digits_between:8,12',
+                    'telefono' => 'required|digits:9',
+                    'correo' => 'required|email',
 
+                ]);
+
+                $usuario = Usuario::find(Auth::user()->idUsuario);
                 $usuario->nombres = $request->nombres;
                 $usuario->apellidos = $request->apellidos;
                 $usuario->tipo_documento = $request->tipo_documento;
@@ -204,12 +210,12 @@ class UsuarioController extends Controller
             $msj = $e->getMessage();
             $code = $e->getCode();
 
-            if ($error = strrpos($msj, 'numero_documento_UNIQUE') != false) {
+            if ($error = strrpos($msj, 'usuarios_numero_documento_unique') != false) {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'Ese numero de documento ya se encuemtra registrado para otro usuario'
                 ]);
-            } elseif ($error = strrpos($msj, 'correo_UNIQUE') != false) {
+            } elseif ($error = strrpos($msj, 'usuarios_correo_unique') != false) {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'Esa dirección de correo ya se encuemtra registrado en el sistema para otro usuario'
@@ -217,6 +223,7 @@ class UsuarioController extends Controller
             } else {
                 return response()->json([
                     'estado' => 0,
+                    // 'message'=>'No se ha podido actualizar al usuario'
                     'message' => $msj
                 ]);
             }
@@ -226,7 +233,7 @@ class UsuarioController extends Controller
     public function updatePassUsuario(Request $request)
     {
         try {
-            $usuario = Usuario::find($request->id);
+            $usuario = Usuario::find(Auth::user()->idUsuario);
             $request->validate([
 
                 'contraseña_old' => 'required',
@@ -259,5 +266,4 @@ class UsuarioController extends Controller
             ]);
         }
     }
-
 }
