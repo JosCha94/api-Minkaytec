@@ -48,12 +48,16 @@ class SolicitudUsuarioRolTecnicoController extends Controller
             $response = DB::select('SELECT @resp AS respuesta');
             $respuesta = $response[0]->respuesta;
         
-            return json_encode($respuesta);
+            return response()->json([
+                'estado' => 0,
+                'message' => $respuesta
+            ]);
+        
             } else {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'No se pudo agregar solicitud al tecnico'
-                ], 400);
+                ]);
             }
         } catch (Exception $e) {
             $msj = $e->getMessage();
@@ -98,7 +102,6 @@ class SolicitudUsuarioRolTecnicoController extends Controller
     public function update(Request $request, $soliUsrRol_id = null, $estado = null)
     {
         try {
-            // if ($request->$soliUsrRol_id != '' && $request->estado != '') {
                 $request->validate([
                     'soliUsrRol_id' => 'required',
                     'estado' => 'required',
@@ -115,13 +118,12 @@ class SolicitudUsuarioRolTecnicoController extends Controller
             $response = DB::select('SELECT @resp AS respuesta');
             $respuesta = $response[0]->respuesta;
         
-            return json_encode($respuesta);
-            // } else {
-            //     return response()->json([
-            //         'estado' => 0,
-            //         'message' => 'Datos incompletos'
-            //     ], 400);
-            // }
+
+                return response()->json([
+                    'estado' => 0,
+                    'message' => $respuesta
+                ]);
+
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();

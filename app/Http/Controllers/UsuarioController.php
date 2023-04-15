@@ -66,12 +66,12 @@ class UsuarioController extends Controller
                 return response()->json([
                     'estado' => 1,
                     'message' => 'Se creo al usuario'
-                ], 201);
+                ]);
             } else {
                 return response()->json([
                     'estado' => 0,
                     'message' => 'No se pudo agregar al usuario, complete todos los campos'
-                ], 400);
+                ] );
             }
         } catch (Exception $e) {
 

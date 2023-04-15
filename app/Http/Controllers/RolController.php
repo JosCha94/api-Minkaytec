@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Rol;
 use Illuminate\Http\Request;
+use Exception;
 
 class RolController extends Controller
 {
@@ -35,7 +36,30 @@ class RolController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            $request->validate([
+                'nombre' => 'required'
+
+            ]);
+            $rol = Rol::create([
+                'nombre' => $request->nombre,
+
+            ]);
+            return response()->json([
+                'estado' => 1,
+                'message' => 'Se creo el rol'
+
+            ]);
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+
+            return response()->json([
+                'estado' => 0,
+                'message' => 'No se ha podido crear el rol, intentelo mas tarde'
+                // 'message' => $msj
+            ]);
+        }
     }
 
     /**
@@ -69,7 +93,32 @@ class RolController extends Controller
      */
     public function update(Request $request, Rol $rol)
     {
-        //
+        try {
+            $request->validate([
+                'nombre' => 'nullable',
+                'estado' => 'nullable| in: 1,0'
+
+            ]);
+            Rol::where('id', $rol)
+                ->update([
+                    'nombre' => $request->nomnbre,
+                    'estado' => $request->estado,
+                ]);
+            return response()->json([
+                'estado' => 1,
+                'message' => 'Se actualizo el rol'
+
+            ]);
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+
+            return response()->json([
+                'estado' => 0,
+                'message' => 'No se ha podido actualizar el rol, intentelo mas tarde'
+                // 'message' => $msj
+            ]);
+        }
     }
 
     /**

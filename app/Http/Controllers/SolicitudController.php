@@ -68,12 +68,17 @@ class SolicitudController extends Controller
             $response = DB::select('SELECT @resp AS respuesta');
             $respuesta = $response[0]->respuesta;
         
-            return json_encode($respuesta);
-        } catch (Exception $e) {           
-
+            return response()->json([
+                'estado' => 1,
+                'message' => $respuesta
+            ]);
+        } catch (Exception $e) {          
             $msj = $e->getMessage();
-            return json_encode('Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente');
-            // return $msj;
+            return response()->json([
+                'estado' => 1,
+                // 'message'=>$msj,
+                'message' => 'Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente'
+            ]);
         }
     }
 
