@@ -15,9 +15,9 @@ return new class extends Migration
     {
         Schema::create('servicios', function (Blueprint $table) {
             $table->id('idServicio');
-            $table->string('nombre_servicio', 250);
+            $table->string('nombre_servicio', 50);
             $table->string('detalle_servicio', 250);
-            $table->integer('tiempo_aprox')->nullable();
+            $table->string('imagen_url', 500);
             $table->decimal('precio_servicio', 16, 2);
             $table->timestamps();
         });

@@ -30,6 +30,8 @@ return new class extends Migration
                 ->on('servicios')
                 ->onDelete('no action')
                 ->onUpdate('no action');
+
+            $table->primary(['idCita', 'idServicio']);
         });
     }
 

@@ -21,9 +21,10 @@ return new class extends Migration
             $table->enum('equipo', ['Computadora', 'LapTop', 'Tablet', 'SmartPhone']);
             $table->enum('modo_atencion', ['Remoto', 'A domicilio']);
             $table->text('detalle_problema');
-            $table->string('direccion', 255);
-            $table->dateTime('fecha_hora');
-            $table->enum('estado', ['Aceptada', 'Sin aceptar'])->nullable()->default('Sin aceptar');
+            $table->string('direccion', 100)->nullable();
+            $table->date('fecha');
+            $table->time('hora');
+            $table->enum('estado', ['Aceptada', 'Sin aceptar'])->default('Sin aceptar');
             $table->timestamps();
         });
     }

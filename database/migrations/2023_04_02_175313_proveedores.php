@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id('idProveedor');
             $table->string('nro_ruc', 13)->unique();
             $table->string('razon_social', 200);
-            $table->string('correo', 250)->unique();
+            $table->string('correo', 50)->unique();
             $table->string('telefono', 12);
             $table->boolean('estado')->nullable()->default(true);
             $table->timestamps();

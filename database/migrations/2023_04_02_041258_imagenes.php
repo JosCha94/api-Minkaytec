@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('imagenes', function (Blueprint $table) {
             $table->id('idimagen');
-            $table->string('imagen_url', 1000);
+            $table->string('imagen_url', 500);
             $table->timestamps();
         });
     }
