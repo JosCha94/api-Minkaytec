@@ -50,4 +50,8 @@ class Cita extends Model
             ->withTimestamps();
     }
 
+    public function DetalleCitaRepuesto(){
+        return $this->belongsToMany(Repuesto::class, 'detalle_cita_respuestos','idRepuesto', 'idCita');
+    }
+
 }
