@@ -23,9 +23,9 @@ class Servicio extends Model
     public $timestamps = true;
 
     // Relación muchos a muchos con la tabla 'citas'
-    public function Citas()
+    public function DetalleCitaRepuesto()
     {
-        return $this->belongsToMany(Cita::class, 'cita_servicio', 'idServicio', 'idCita')
+        return $this->belongsToMany(Cita::class, 'detalle_cita_respuestos', 'idServicio', 'idCita')
             ->withPivot('precio_real')
             ->withTimestamps();
     }
