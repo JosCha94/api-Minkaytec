@@ -111,7 +111,11 @@ class UsuarioController extends Controller
             ]);
 
             if (Auth::attempt($datos)) {
-                // $user = Auth::user()->idUsuario;
+                // $user = Auth::user();
+                if(Auth::user()->estado != 1){
+                    Auth::logout();
+                    return json_encode('El usuario no esta activo');
+                }
                 // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
                 $user = Usuario::find(Auth::user()->idUsuario);
                 $expira = now();
@@ -140,6 +144,7 @@ class UsuarioController extends Controller
             // Auth::logout();
             $cookie = Cookie::forget('cookie_token');
 
+            
             return response()->json([
                 'estado' => 1,
                 'message' => 'CHau'
@@ -155,12 +160,13 @@ class UsuarioController extends Controller
         }
     }
 
+
     public function obtenerUsuario(Request $request)
     {
         try {
 
-            // $usuario = Usuario::where('idUsuario',  $request->id)->first();
-            $usuario = Auth::user();
+            $usuario = Usuario::find(Auth::user()->idUsuario);
+            // $usuario = Auth::user();
 
             return json_encode($usuario);
         } catch (Exception $e) {
