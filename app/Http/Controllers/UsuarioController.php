@@ -71,7 +71,7 @@ class UsuarioController extends Controller
                 return response()->json([
                     'estado' => 0,
                     'message' => 'No se pudo agregar al usuario, complete todos los campos'
-                ] );
+                ]);
             }
         } catch (Exception $e) {
 
@@ -112,22 +112,38 @@ class UsuarioController extends Controller
 
             if (Auth::attempt($datos)) {
                 // $user = Auth::user();
-                if(Auth::user()->estado != 1){
+                if (Auth::user()->estado != 1) {
                     Auth::logout();
                     return json_encode('El usuario no esta activo');
+                } else {
+                    // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
+                    $user = Usuario::find(Auth::user()->idUsuario);
+                    $expira = now();
+                    $expira->modify('+1 hours');
+                    $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
+
+                    // $cookie = cookie('cookie_minkaytec', $token, 60 * 24);
+                    // return response(["token" => $token])->withoutCookie($cookie);
+                    return response()->json([
+                        "token" => $token,
+                        'estado' => 1,
+                        'message' => 'Bienvenido'
+                    ]);
+                    // ->withCookie(
+                    //     $cookie);
+                    // return response('¡Inicio de sesión exitoso!')->withCookie(
+                    //     cookie('token_cookie', $token, 60*24, '/', null, false, false)
+                    // );
+                    // return response()
+                    //     ->json(['estado' => 1,'message' => 'Bienvenido'])
+                    //     ->withCookie(cookie('minka_cookie', 'cookie_value', 60 * 24, null, null, false, false));
                 }
-                // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
-                $user = Usuario::find(Auth::user()->idUsuario);
-                $expira = now();
-                $expira->modify('+1 hours');
-                $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
-
-                $cookie = cookie('cookie_token', $token, 60 * 24);
-                return response(["token" => $token])->withoutCookie($cookie);
-                // return response(Auth::user());
-
             } else {
-                return response('Credenciales del usuario incorrectas');
+                // return response('Credenciales del usuario incorrectas');
+                return response()->json([
+                    'estado' => 0,
+                    'message' => 'Credenciales del usuario incorrectas'
+                ]);
             }
         } catch (Exception $e) {
             $msj = $e->getMessage();
@@ -142,13 +158,13 @@ class UsuarioController extends Controller
             // $request->user()->currentAccessToken()->delete();
             $request->user()->tokens()->delete();
             // Auth::logout();
-            $cookie = Cookie::forget('cookie_token');
+            // $cookie = Cookie::forget('cookie_minkaytec');
 
-            
+
             return response()->json([
                 'estado' => 1,
                 'message' => 'CHau'
-            ], 201);
+            ]);
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
@@ -180,7 +196,7 @@ class UsuarioController extends Controller
     public function updateUsuario(Request $request)
     {
         try {
-            
+
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null) {
 
                 $request->validate([
