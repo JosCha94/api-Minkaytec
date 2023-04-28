@@ -31,8 +31,8 @@ Route::get('/usuario', [UsuarioController::class, 'obtenerUsuario']);
 // Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
 
 // USUARIO_ROL
-Route::post('/userrolcreate', [UsuarioRolController::class, 'store']);
-Route::put('/userrolupdate', [UsuarioRolController::class, 'update']);
+Route::post('/userrolcreate', [UsuarioRolController::class, 'storeUsrRol']);
+Route::put('/userrolupdate', [UsuarioRolController::class, 'updateUsrRol']);
 
 
 

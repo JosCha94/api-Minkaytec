@@ -36,7 +36,7 @@ class UsuarioRolController extends Controller
      */
     // public function store($user_id, $rol_id, Request $request)
     // {
-        public function store(Request $request, $user_id= null, $rol_id= null)
+        public function storeUsrRol(Request $request, $user_id= null, $rol_id= null)
         {
         try {
 
@@ -105,7 +105,7 @@ class UsuarioRolController extends Controller
      * @param  \App\Models\UsuarioRol  $usuarioRol
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $userRol_id= null, $estado= null)
+    public function updateUsrRol(Request $request, $userRol_id= null, $estado= null)
     {
         //         
         try {
