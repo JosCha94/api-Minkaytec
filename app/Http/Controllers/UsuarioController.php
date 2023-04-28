@@ -177,7 +177,7 @@ class UsuarioController extends Controller
     }
 
 
-    public function obtenerUsuario(Request $request)
+    public function showUsuario(Request $request)
     {
         try {
 

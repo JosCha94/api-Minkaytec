@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/usuarios', [UsuarioController::class, 'obtenerUsuarios']);
 Route::post('/usuariocreate', [UsuarioController::class, 'crearUsuario']);
 Route::post('/usuariologin', [UsuarioController::class, 'loginUsuario']);
-Route::get('/usuario', [UsuarioController::class, 'obtenerUsuario']);
+Route::get('/usuario', [UsuarioController::class, 'showUsuario']);
 
 
 // Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
