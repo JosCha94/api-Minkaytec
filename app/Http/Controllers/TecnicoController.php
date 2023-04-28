@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class TecnicoController extends Controller
 {
-    public function obtenerTecnicos()
+    public function showTecnicos()
     {
 
         $usuarios = Usuario::join('usuario_rol', 'usuarios.idUsuario', '=', 'usuario_rol.idUsuario')
