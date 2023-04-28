@@ -75,13 +75,12 @@ class ServicioController extends Controller
     public function showServicios()
     {
         try {
-        $servicios = Servicio::all();
-        // return json_encode($servicios);
-        return response()->json([
-            'estado' => 1,
-            'message' => $servicios
-        ]);
-
+            $servicios = Servicio::all();
+            // return json_encode($servicios);
+            return response()->json([
+                'estado' => 1,
+                'message' => $servicios
+            ]);
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
@@ -119,15 +118,15 @@ class ServicioController extends Controller
                 'nombre_servicio' => 'required',
                 'detalle_servicio' => 'required',
                 'precio_servicio' => 'required',
-                'imagen_url'=>'nullable',
+                'imagen_url' => 'nullable',
 
             ]);
             Servicio::where('id', $servicio)
                 ->update([
                     'nombre_servicio' => $request->nombre,
-                'detalle_servicio' => $request->detalle,
-                'precio_servicio' => $request->precio,
-                    'imagen_url'=> $request->img,
+                    'detalle_servicio' => $request->detalle,
+                    'precio_servicio' => $request->precio,
+                    'imagen_url' => $request->img,
                 ]);
             return response()->json([
                 'estado' => 1,
