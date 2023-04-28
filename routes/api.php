@@ -37,7 +37,7 @@ Route::put('/userrolupdate', [UsuarioRolController::class, 'update']);
 
 
 // CITA
-Route::post('/citacreate', [CitaController::class, 'store']);
+Route::post('/citacreate', [CitaController::class, 'storeCita']);
 
 // SOLICITUD_USRROL
 Route::post('/createSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'storeSolicitudTecnico']);

@@ -35,7 +35,7 @@ class CitaController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function storeCita(Request $request)
     {
         try {
             // $services = implode(',', $request->servicio);
