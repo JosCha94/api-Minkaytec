@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/usuarios', [UsuarioController::class, 'obtenerUsuarios']);
 Route::post('/usuariocreate', [UsuarioController::class, 'crearUsuario']);
 Route::post('/usuariologin', [UsuarioController::class, 'loginUsuario']);
-Route::get('/usuario', [UsuarioController::class, 'showUsuario']);
+
 
 
 // Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
@@ -50,7 +50,7 @@ Route::get('/tecnico', [TecnicoController::class, 'showTecnicos']);
 Route::get('/servicios', [ServicioController::class, 'showServicios']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
-    Route::get('/usuario', [UsuarioController::class, 'obtenerUsuario']);
+    Route::get('/usuario', [UsuarioController::class, 'showUsuario']);
     Route::post('/usuariologout', [UsuarioController::class, 'logoutUsuario']);
     Route::put('/usuarioupdate', [UsuarioController::class, 'updateUsuario']);
     Route::put('/usuarioupdatepass', [UsuarioController::class, 'updatePassUsuario']);
