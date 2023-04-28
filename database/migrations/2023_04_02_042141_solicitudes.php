@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreign('ClientePK')->references('idUsuarioRol')->on('usuario_rol');
             $table->string('servicio', 255);
             $table->enum('equipo', ['Computadora', 'LapTop', 'Tablet', 'SmartPhone']);
-            $table->enum('modo_atencion', ['Remoto', 'A domicilio']);
+            $table->enum('modo_atencion', ['remota', 'domicilio']);
             $table->text('detalle_problema');
             $table->string('direccion', 100)->nullable();
             $table->date('fecha');

@@ -6,6 +6,7 @@ use App\Models\Solicitud;
 use Illuminate\Http\Request;
 use Exception;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 
 class SolicitudController extends Controller
@@ -42,8 +43,8 @@ class SolicitudController extends Controller
             // $services = implode(',', $request->servicio);
           $request->validate([
                 'servicios' => 'required',
-                'equipo' => 'required|in:Computadora,LapTop',
-                'atencion' => 'required|in:Remoto,A domicilio',
+                'equipo' => 'required',
+                'atencion' => 'required|in:remota,domicilio',
                 'problema' => 'required',
                 'direccion' => 'nullable',
                 'fecha' => 'required|date_format:Y-m-d',
@@ -52,8 +53,11 @@ class SolicitudController extends Controller
 
             ]);
 
-            $user_id = 3;
-            $servicios = $request->servicios;
+
+            $services = implode(',', $request->servicios);
+
+            $user_id = Auth::user()->idUsuario;
+            $servicios = $services;
             $equipo = $request->equipo;
             $atencion = $request->atencion;
             $problema = $request->problema;
@@ -61,6 +65,7 @@ class SolicitudController extends Controller
             $fecha = $request->fecha;
             $hora = $request->hora;
             $tecnico_id = $request->tecnico;
+
         
             $result = DB::select('CALL SP_createSolicitud(?, ?, ?, ?, ?, ?, ?, ?, ?, @resp)',
                                     array($user_id, $servicios, $equipo, $atencion, $problema, $direccion, $fecha, $hora, $tecnico_id));
@@ -75,7 +80,7 @@ class SolicitudController extends Controller
         } catch (Exception $e) {          
             $msj = $e->getMessage();
             return response()->json([
-                'estado' => 1,
+                'estado' => 0,
                 // 'message'=>$msj,
                 'message' => 'Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente'
             ]);

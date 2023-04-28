@@ -72,9 +72,28 @@ class ServicioController extends Controller
      * @param  \App\Models\Servicio  $servicio
      * @return \Illuminate\Http\Response
      */
-    public function show(Servicio $servicio)
+    public function showServicios()
     {
-        //
+        try {
+
+
+        $servicios = Servicio::all();
+        // return json_encode($servicios);
+        return response()->json([
+            'estado' => 1,
+            'message' => $servicios
+        ]);
+
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+
+            return response()->json([
+                'estado' => 0,
+                // 'message' => 'No se ha podido obtener los servicios'
+                'message' => $msj
+            ]);
+        }
     }
 
     /**

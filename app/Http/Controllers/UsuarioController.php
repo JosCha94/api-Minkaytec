@@ -119,7 +119,7 @@ class UsuarioController extends Controller
                     // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
                     $user = Usuario::find(Auth::user()->idUsuario);
                     $expira = now();
-                    $expira->modify('+1 hours');
+                    $expira->modify('+4 hours');
                     $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
 
                     // $cookie = cookie('cookie_minkaytec', $token, 60 * 24);
@@ -155,8 +155,8 @@ class UsuarioController extends Controller
     {
         try {
             // $request->user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
-            // $request->user()->currentAccessToken()->delete();
-            $request->user()->tokens()->delete();
+            $request->user()->currentAccessToken()->delete();
+            // $request->user()->tokens()->delete();
             // Auth::logout();
             // $cookie = Cookie::forget('cookie_minkaytec');
 
@@ -184,11 +184,20 @@ class UsuarioController extends Controller
             $usuario = Usuario::find(Auth::user()->idUsuario);
             // $usuario = Auth::user();
 
-            return json_encode($usuario);
+ 
+            return response()->json([
+                'estado' => 1,
+                'message' => $usuario
+            ]);
         } catch (Exception $e) {
             $msj = $e->getMessage();
-            return json_encode('No se ha podido cargar los datos, vuelva a intentarlo');
             // return $msj;
+            return response()->json([
+                'estado' => 1,
+                'message' => $msj,
+                // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
+                
+            ]);
         }
     }
 
@@ -288,4 +297,5 @@ class UsuarioController extends Controller
             ]);
         }
     }
+
 }

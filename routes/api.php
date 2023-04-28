@@ -5,6 +5,7 @@ use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
 use App\Http\Controllers\TecnicoController;
 use App\Http\Controllers\UsuarioRolController;
 use App\Http\Controllers\CitaController;
+use App\Http\Controllers\ServicioController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 /*
@@ -32,8 +33,7 @@ Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
 Route::post('/userrolcreate',[UsuarioRolController::class,'store']);
 Route::put('/userrolupdate',[UsuarioRolController::class,'update']);
 
-// SOLICITUD
-Route::post('/solicitudcreate',[SolicitudController::class,'store']);
+
 
 // CITA
 Route::post('/citacreate',[CitaController::class,'store']);
@@ -50,8 +50,13 @@ Route::group(['middleware' =>['auth:sanctum']], function(){
     Route::post('/usuariologout',[UsuarioController::class,'logoutUsuario']);
     Route::put('/usuarioupdate',[UsuarioController::class,'updateUsuario']);
     Route::put('/usuarioupdatepass',[UsuarioController::class,'updatePassUsuario']);
+    // SOLICITUD
+Route::post('/solicitudcreate',[SolicitudController::class,'store']);
 });
 
+
+//SERVICIOS
+Route::get('/servicios',[ServicioController::class,'showServicios']);
 
 
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
