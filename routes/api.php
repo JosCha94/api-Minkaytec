@@ -44,7 +44,7 @@ Route::post('/createSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'sto
 Route::put('/updateSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'update']);
 
 // TECNICOS
-Route::get('/tecnico', [TecnicoController::class, 'obtenerTecnicos']);
+Route::get('/tecnico', [TecnicoController::class, 'showTecnicos']);
 
 //SERVICIOS
 Route::get('/servicios', [ServicioController::class, 'showServicios']);
