@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
@@ -21,42 +22,44 @@ use Illuminate\Support\Facades\Route;
 
 
 // USUARIOS
-Route::get('/usuarios',[UsuarioController::class,'obtenerUsuarios']);
-Route::post('/usuariocreate',[UsuarioController::class,'crearUsuario']);
-Route::post('/usuariologin',[UsuarioController::class,'loginUsuario']);
-Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
+Route::get('/usuarios', [UsuarioController::class, 'obtenerUsuarios']);
+Route::post('/usuariocreate', [UsuarioController::class, 'crearUsuario']);
+Route::post('/usuariologin', [UsuarioController::class, 'loginUsuario']);
+Route::get('/usuario', [UsuarioController::class, 'obtenerUsuario']);
 
 
 // Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
 
 // USUARIO_ROL
-Route::post('/userrolcreate',[UsuarioRolController::class,'store']);
-Route::put('/userrolupdate',[UsuarioRolController::class,'update']);
+Route::post('/userrolcreate', [UsuarioRolController::class, 'store']);
+Route::put('/userrolupdate', [UsuarioRolController::class, 'update']);
 
 
 
 // CITA
-Route::post('/citacreate',[CitaController::class,'store']);
+Route::post('/citacreate', [CitaController::class, 'store']);
 
 // SOLICITUD_USRROL
- Route::post('/createSoliTec',[SolicitudUsuarioRolTecnicoController::class,'store']);
- Route::put('/updateSoliTec',[SolicitudUsuarioRolTecnicoController::class,'update']);
+Route::post('/createSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'store']);
+Route::put('/updateSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'update']);
 
 // TECNICOS
-Route::get('/tecnico',[TecnicoController::class,'obtenerTecnicos']);
+Route::get('/tecnico', [TecnicoController::class, 'obtenerTecnicos']);
 
-Route::group(['middleware' =>['auth:sanctum']], function(){
-    Route::get('/usuario',[UsuarioController::class,'obtenerUsuario']);
-    Route::post('/usuariologout',[UsuarioController::class,'logoutUsuario']);
-    Route::put('/usuarioupdate',[UsuarioController::class,'updateUsuario']);
-    Route::put('/usuarioupdatepass',[UsuarioController::class,'updatePassUsuario']);
+//SERVICIOS
+Route::get('/servicios', [ServicioController::class, 'showServicios']);
+
+Route::group(['middleware' => ['auth:sanctum']], function () {
+    Route::get('/usuario', [UsuarioController::class, 'obtenerUsuario']);
+    Route::post('/usuariologout', [UsuarioController::class, 'logoutUsuario']);
+    Route::put('/usuarioupdate', [UsuarioController::class, 'updateUsuario']);
+    Route::put('/usuarioupdatepass', [UsuarioController::class, 'updatePassUsuario']);
     // SOLICITUD
-Route::post('/solicitudcreate',[SolicitudController::class,'store']);
+    Route::post('/solicitudcreate', [SolicitudController::class, 'store']);
 });
 
 
-//SERVICIOS
-Route::get('/servicios',[ServicioController::class,'showServicios']);
+
 
 
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {

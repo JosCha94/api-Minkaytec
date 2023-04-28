@@ -75,8 +75,6 @@ class ServicioController extends Controller
     public function showServicios()
     {
         try {
-
-
         $servicios = Servicio::all();
         // return json_encode($servicios);
         return response()->json([
@@ -90,8 +88,8 @@ class ServicioController extends Controller
 
             return response()->json([
                 'estado' => 0,
-                // 'message' => 'No se ha podido obtener los servicios'
-                'message' => $msj
+                'message' => 'No se puede mostrar los servicios por ahora'
+                // 'message' => $msj
             ]);
         }
     }
