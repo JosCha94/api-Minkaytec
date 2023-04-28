@@ -55,7 +55,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::put('/usuarioupdate', [UsuarioController::class, 'updateUsuario']);
     Route::put('/usuarioupdatepass', [UsuarioController::class, 'updatePassUsuario']);
     // SOLICITUD
-    Route::post('/solicitudcreate', [SolicitudController::class, 'store']);
+    Route::post('/solicitudcreate', [SolicitudController::class, 'storeSolicitud']);
 });
 
 
