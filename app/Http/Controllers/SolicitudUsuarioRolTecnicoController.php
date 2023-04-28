@@ -35,7 +35,7 @@ class SolicitudUsuarioRolTecnicoController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request, $solicitud_id = null, $tecnico_pk = null)
+    public function storeSolicitudTecnico(Request $request, $solicitud_id = null, $tecnico_pk = null)
     {
         try {
             if ($request->solicitud != '' && $request->tecnico != '') {
@@ -99,7 +99,7 @@ class SolicitudUsuarioRolTecnicoController extends Controller
      * @param  \App\Models\SolicitudUsuarioRolTecnico  $solicitudUsuarioRolTecnico
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $soliUsrRol_id = null, $estado = null)
+    public function updateSolicitudTecnico(Request $request, $soliUsrRol_id = null, $estado = null)
     {
         try {
                 $request->validate([

@@ -40,8 +40,8 @@ Route::put('/userrolupdate', [UsuarioRolController::class, 'update']);
 Route::post('/citacreate', [CitaController::class, 'store']);
 
 // SOLICITUD_USRROL
-Route::post('/createSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'store']);
-Route::put('/updateSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'update']);
+Route::post('/createSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'storeSolicitudTecnico']);
+Route::put('/updateSoliTec', [SolicitudUsuarioRolTecnicoController::class, 'updateSolicitudTecnico']);
 
 // TECNICOS
 Route::get('/tecnico', [TecnicoController::class, 'showTecnicos']);
