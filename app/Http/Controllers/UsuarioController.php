@@ -60,7 +60,7 @@ class UsuarioController extends Controller
 
                 // $user_id = $usuario->idUsuario;
 
-                $usuarioRolController->store($request, $usuario->idUsuario, 2);
+                $usuarioRolController->storeUsrRol($request, $usuario->idUsuario, 2);
                 DB::commit();
 
                 return response()->json([
@@ -93,8 +93,8 @@ class UsuarioController extends Controller
             } else {
                 return response()->json([
                     'estado' => 0,
-                    'message' => 'No se ha podido crear al usuario, intentelo mas tarde'
-                    // 'message' => $msj
+                    // 'message' => 'No se ha podido crear al usuario, intentelo mas tarde'
+                    'message' => $msj
                 ]);
             }
         }
