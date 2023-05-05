@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CompendioController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
@@ -59,8 +60,12 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 });
 
 
-
-
+//Prueba de compendios mostrar
+Route::get('/compendios', [CompendioController::class, 'index']);
+Route::post('/compendios/crear', [CompendioController::class, 'store']);
+Route::post('/compendios/editar/{id}', [CompendioController::class, 'update']);
+Route::get('/compendios/ver/{id}', [CompendioController::class, 'show']);
+Route::get('/compendios/eliminar/{id}', [CompendioController::class, 'destroy']);
 
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();

@@ -15,7 +15,16 @@ class Actividad extends Model
 
     protected $fillable = [
         'nombreActividad',
+        'descripcion'
     ];
 
     public $timestamps = true;
+
+    public function Compendio()
+    {
+        return $this->belongsTo(Compendio::class, 'CompendioPK', 'idCompendio');
+    }
+    public function Imagenes(){
+        return $this->hasMany(Imagen::class, 'ActividadPK', 'idActividad');
+    }
 }

@@ -15,8 +15,14 @@ return new class extends Migration
     {
         Schema::create('actividades', function (Blueprint $table) {
             $table->id('idActividad');
-            $table->string('nombreActividad', 50);
+            $table->unsignedBigInteger('CompendioPK')->nullable();
+            $table->string('nombre', 50);
+            $table->string('descripcion', 255);
+            $table->time('hora_inicio');
+            $table->time('hora_fin');
             $table->timestamps();
+
+            $table->foreign('CompendioPK')->references('idCompendio')->on('compendios')->onDelete('cascade');
         });
     }
 
