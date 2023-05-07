@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
 use App\Models\Solicitud;
+use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -93,9 +94,37 @@ class SolicitudController extends Controller
      * @param  \App\Models\Solicitud  $solicitud
      * @return \Illuminate\Http\Response
      */
-    public function show(Solicitud $solicitud)
+    public function showSolicitud()
     {
-        //
+        try {
+            // $usuario = Usuario::join('usuario_rol', 'usuarios.idUsuario', '=', 'usuario_rol.idUsuario')
+            //     ->join('roles', 'usuario_rol.idRol', '=', 'roles.idRol')
+            //     ->where('roles.nombre', '=', 'Cliente')
+            //     ->where('usuarios.idUsuario', '=', Auth::user()->idUsuario)
+            //     ->select('usuario_rol.idUsuarioRol')
+            //     ->first();
+
+            // // $solicitudes = Solicitud::where('ClientePK', '=', $usuario);
+
+            $sql = "CALL SP_obtenerSolicitud(21,@resp)";
+        $solicitudes = DB::select($sql);
+        return json_encode($solicitudes);
+
+            return response()->json([
+                'estado' => 1,
+                'message' => $solicitudes
+            ]);
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+
+            return response()->json([
+                'estado' => 0,
+                // 'message' => 'No se puede mostrar a los tecnicos por ahora',
+                'message' => $msj
+            ]);
+        }
+    
     }
 
     /**

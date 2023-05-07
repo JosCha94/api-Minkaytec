@@ -17,7 +17,7 @@ class TecnicoController extends Controller
         try {
             $usuarios = Usuario::join('usuario_rol', 'usuarios.idUsuario', '=', 'usuario_rol.idUsuario')
                 ->join('roles', 'usuario_rol.idRol', '=', 'roles.idRol')
-                ->where('roles.nombre', '=', 'tecnico')
+                ->where('roles.nombre', '=', 'Tecnico')
                 ->where('usuarios.ocupado', '=', 0)
                 ->select('usuarios.nombres', 'usuarios.apellidos', 'usuario_rol.idUsuarioRol')
                 ->get();
