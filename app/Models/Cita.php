@@ -26,15 +26,15 @@ class Cita extends Model
     public $timestamps = true;
 
     // Relación con la tabla 'solicitud_usuario_rol'
-    public function SolicitudUsuarioRol()
+    public function SolicitudTecnico()
     {
-        return $this->belongsTo(SolicitudUsuarioRol::class, 'idSolicitudUsrRol', 'idSoliUsrRol');
+        return $this->belongsTo(SolicitudUsuarioRolTecnico::class, 'idSolicitudUsrRol', 'idSoliUsrRol');
     }
 
     // Relación con la tabla 'compendios_actividades'
     public function CompendiosActividades()
     {
-        return $this->hasMany(CompedioActividad::class, 'idCita', 'idCita');
+        return $this->hasMany(Compendio::class, 'idCita', 'idCita');
     }
 
     public function ComprobantesdePagos()

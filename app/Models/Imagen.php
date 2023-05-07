@@ -11,11 +11,18 @@ class Imagen extends Model
 
     protected $table = 'imagenes';
 
-    protected $primaryKey = 'idimagen';
+    protected $primaryKey = 'idImagen';
 
     protected $fillable = [
         'imagen_url',
+        'ActividadPK'
     ];
 
     public $timestamps = true;
+
+    // Relación con la tabla 'compendios_actividades'
+    public function Actividad()
+    {
+        return $this->belongsTo(Actividad::class, 'ActividadPK', 'idActividad');
+    }
 }

@@ -34,4 +34,9 @@ class SolicitudUsuarioRolTecnico extends Model
     {
         return $this->hasMany(Cita::class, 'idSolicitudUsrRol', 'idSoliUsrRol');
     }
+
+    public function Tecnico()
+    {
+        return $this->belongsTo(Usuario::class, 'TecnicoPK', 'idUsuario');
+    }
 }

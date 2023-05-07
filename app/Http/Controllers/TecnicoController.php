@@ -31,7 +31,7 @@ class TecnicoController extends Controller
 
             return response()->json([
                 'estado' => 0,
-                'message' => 'No se puede mostrar a los tecnicos por ahora'
+                'message' => 'No se puede mostrar a los tecnicos por ahora',
                 // 'message' => $msj
             ]);
         }
