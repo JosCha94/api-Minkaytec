@@ -15,6 +15,7 @@ class Imagen extends Model
 
     protected $fillable = [
         'imagen_url',
+        'thumbnail_url',
         'ActividadPK'
     ];
 

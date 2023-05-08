@@ -6,6 +6,8 @@ use App\Models\Actividad;
 use App\Models\Compendio;
 use App\Models\Imagen;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\Facades\Image;
 
 class ActividadController extends Controller
 {
@@ -29,7 +31,8 @@ class ActividadController extends Controller
     {
         //
         try {
-            $listaactividades = $this->compendio->find($idCompendio);
+            $compendio = $this->compendio->find($idCompendio);
+            $listaactividades= $compendio->Actividades;
 
             if ($listaactividades) {
                 return response()->json($listaactividades);
@@ -65,16 +68,11 @@ class ActividadController extends Controller
 
             $request->validate([
                 'Compendio' => 'required|exists:compendios,idCompendio',
-                'Nombre' => 'required|max:255',
+                'Nombre' => 'required|max:50',
                 'Descripcion' => 'required|max:255',
                 'Inicio' => 'required|date_format:H:i:s',
                 'Fin' => 'required|date_format:H:i:s',
-            ], [
-                'Compendio.required' => 'El compendio es requerido y debe estar ya creado',
-                'Nombre.required' => 'El nombre es requerido',
-                'Descripcion.required' => 'La descripción es requerida',
-                'Inicio.required' => 'La hora de inicio es requerida',
-                'Fin.required' => 'La hora de fin es requerida',
+                'Imagen'=>'required|image|mimes:jpeg,png,jpg,svg|max:2048',
             ]);
 
             $actividad = $this->actividades->create([
@@ -85,15 +83,32 @@ class ActividadController extends Controller
                 'hora_fin' => $request->Fin,
             ]);
 
-            if ($actividad) {
-                return response()->json($actividad);
-            } else {
-                return response()->json(['error' => 'Error al crear la actividad'], 500);
-            }
+            $image = $request->file('Imagen');
 
+            $filename = uniqid('', true) . '.' . $image->getClientOriginalExtension();
+
+            $path = $image->storeAs('public/images', $filename);
+
+            $thumbnail = Image::make(storage_path('app/' . $path))
+                ->fit(200, 200)
+                ->save(storage_path('app/public/images/thumbnails/' . 'thumbnails-'.$filename));
+
+            $imagenBD= $this->imagen->create([
+                'ActividadPK' => $actividad->idActividad,
+                'imagen_url' => $filename,
+                'thumbnail_url' => 'thumbnails-' . $filename,
+            ]);
+
+            if ($actividad && $imagenBD) {
+                return response()->json([$actividad,$imagenBD]);
+            } else {
+                return response()->json(['error' => 'Error al crear la actividad y la imagen'], 500);
+            }
+        } catch (ValidationException $e) {
+            return response()->json(['error' => 'Error de validación', 'errores' => $e->errors()], 422);
         }catch (\Exception $e) {
             // Aquí puedes personalizar el mensaje de error según tus necesidades.
-            return response()->json(['error' => 'Error al crear la actividad'], 500);
+            return response()->json(['error' => 'Error al crear la actividad','errors'=>$e->getMessage()], 500);
         }
 
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActividadController;
 use App\Http\Controllers\CompendioController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\SolicitudController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\UsuarioRolController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\ServicioController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 /*
 |--------------------------------------------------------------------------
@@ -68,6 +70,42 @@ Route::post('/compendios/editar/{id}', [CompendioController::class, 'update']);
 Route::get('/compendios/ver/{id}', [CompendioController::class, 'show']);
 Route::get('/compendios/eliminar/{id}', [CompendioController::class, 'destroy']);
 
+//Pruebas de AcTIVIDADES
+
+Route::get('/actividades', [ActividadController::class, 'index']);
+Route::post('/actividades/crear', [ActividadController::class, 'store']);
+
+//Visuzlizar imagen
+Route::get('/images/{filename}', function ($filename) {
+    $path = storage_path('app/public/images/' . $filename);
+
+    if (!File::exists($path)) {
+        abort(404);
+    }
+
+    $file = File::get($path);
+    $type = File::mimeType($path);
+
+    $response = Response::make($file, 200);
+    $response->header("Content-Type", $type);
+
+    return $response;
+});
+Route::get('/images/thumbnails/{filename}', function ($filename) {
+    $path = storage_path('app/public/images/thumbnails/' . $filename);
+
+    if (!File::exists($path)) {
+        abort(404);
+    }
+
+    $file = File::get($path);
+    $type = File::mimeType($path);
+
+    $response = Response::make($file, 200);
+    $response->header("Content-Type", $type);
+
+    return $response;
+});
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
 // });
