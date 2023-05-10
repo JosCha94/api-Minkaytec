@@ -32,7 +32,7 @@ class ActividadController extends Controller
         //
         try {
             $compendio = $this->compendio->find($idCompendio);
-            $listaactividades= $compendio->Actividades;
+            $listaactividades = $compendio->Actividades;
 
             if ($listaactividades) {
                 return response()->json($listaactividades);
@@ -58,7 +58,7 @@ class ActividadController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -72,7 +72,8 @@ class ActividadController extends Controller
                 'Descripcion' => 'required|max:255',
                 'Inicio' => 'required|date_format:H:i:s',
                 'Fin' => 'required|date_format:H:i:s',
-                'Imagen'=>'required|image|mimes:jpeg,png,jpg,svg|max:2048',
+                'Imagen.*' => 'required|image|mimes:jpeg,png,jpg,svg|max:2048',
+                'Imagen' => 'min:1|max:3',
             ]);
 
             $actividad = $this->actividades->create([
@@ -83,32 +84,34 @@ class ActividadController extends Controller
                 'hora_fin' => $request->Fin,
             ]);
 
-            $image = $request->file('Imagen');
+            $imagenes = [];
 
-            $filename = uniqid('', true) . '.' . $image->getClientOriginalExtension();
+            foreach ($request->file('Imagen') as $img) {
+                $nombreimagen = uniqid('', true) . '.' . $img->getClientOriginalExtension();
 
-            $path = $image->storeAs('public/images', $filename);
+                $ruta = $img->storeAs('public/imagenes', $nombreimagen);
 
-            $thumbnail = Image::make(storage_path('app/' . $path))
-                ->fit(200, 200)
-                ->save(storage_path('app/public/images/thumbnails/' . 'thumbnails-'.$filename));
+                $thumbnail = Image::make(storage_path('app/' . $ruta))->fit(300, 200)->save(storage_path('app/public/imagenes/thumbnail/' . 'thumbnail-' . $nombreimagen));
 
-            $imagenBD= $this->imagen->create([
-                'ActividadPK' => $actividad->idActividad,
-                'imagen_url' => $filename,
-                'thumbnail_url' => 'thumbnails-' . $filename,
-            ]);
+                $imagenBD=$this->imagen->create([
+                    'ActividadPK'=>$actividad->idActividad,
+                    'imagen_url'=>$nombreimagen,
+                    'thumbnail_url'=>'thumbnail-'.$nombreimagen,
+                ]);
 
-            if ($actividad && $imagenBD) {
-                return response()->json([$actividad,$imagenBD]);
+                $imagenes[] = $imagenBD;
+            }
+
+            if ($actividad && !empty($imagenes)) {
+                return response()->json([$actividad, $imagenBD]);
             } else {
                 return response()->json(['error' => 'Error al crear la actividad y la imagen'], 500);
             }
         } catch (ValidationException $e) {
             return response()->json(['error' => 'Error de validación', 'errores' => $e->errors()], 422);
-        }catch (\Exception $e) {
+        } catch (\Exception $e) {
             // Aquí puedes personalizar el mensaje de error según tus necesidades.
-            return response()->json(['error' => 'Error al crear la actividad','errors'=>$e->getMessage()], 500);
+            return response()->json(['error' => 'Error al crear la actividad', 'errors' => $e->getMessage()], 500);
         }
 
     }
@@ -116,18 +119,29 @@ class ActividadController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Actividad  $actividad
+     * @param int $idactividad
      * @return \Illuminate\Http\Response
      */
-    public function show(Actividad $actividad)
+    public function show(int $idactividad)
     {
         //
+        try {
+            $actividad = $this->actividades->find($idactividad);
+
+            if ($actividad) {
+                return response()->json($actividad);
+            } else {
+                return response()->json(['error' => 'Actividad no encontrada'], 404);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al obtener la actividad','errors'=> $e->getMessage()], 500);
+        }
     }
 
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Actividad  $actividad
+     * @param \App\Models\Actividad $actividad
      * @return \Illuminate\Http\Response
      */
     public function edit(Actividad $actividad)
@@ -138,23 +152,62 @@ class ActividadController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Actividad  $actividad
+     * @param \Illuminate\Http\Request $request
+     * @param int $idactividad
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Actividad $actividad)
+    public function update(Request $request, int $idactividad)
     {
         //
+        try {
+            $actividad = $this->actividades->find($idactividad);
+            $request->validate([
+                'Compendio' => 'required|exists:compendios,idCompendio',
+                'Nombre' => 'required|max:50',
+                'Descripcion' => 'required|max:255',
+                'Inicio' => 'required|date_format:H:i:s',
+                'Fin' => 'required|date_format:H:i:s',
+            ]);
+            if ($actividad) {
+                $actividad->CompendioPK = $request->Compendio;
+                $actividad->nombre = $request->Nombre;
+                $actividad->descripcion = $request->Descripcion;
+                $actividad->hora_inicio = $request->Inicio;
+                $actividad->hora_fin = $request->Fin;
+                $actividad->save();
+                return response()->json($actividad);
+            } else {
+                return response()->json(['error' => 'Error al actualizar la actividad'], 500);
+            }
+
+        }catch (ValidationException $e) {
+            return response()->json(['error' => 'Error de validación', 'errores' => $e->errors()], 422);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al actualizar la actividad', 'errors' => $e->getMessage()], 500);
+        }
+
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Actividad  $actividad
+     * @param int $idactividad
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Actividad $actividad)
+    public function destroy(int $idactividad)
     {
         //
+        try {
+            $actividad = $this->actividades->find($idactividad);
+
+            if ($actividad) {
+                $actividad->delete();
+                return response()->json(['success' => 'Actividad eliminada correctamente']);
+            } else {
+                return response()->json(['error' => 'Error al eliminar la actividad'], 500);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Error al eliminar la actividad', 'errors' => $e->getMessage()], 500);
+        }
     }
 }
