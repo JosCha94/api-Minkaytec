@@ -89,9 +89,9 @@ class ActividadController extends Controller
             foreach ($request->file('Imagen') as $img) {
                 $nombreimagen = uniqid('', true) . '.' . $img->getClientOriginalExtension();
 
-                $ruta = $img->storeAs('public/imagenes', $nombreimagen);
+                $ruta = $img->storeAs('public/images/actividades', $nombreimagen);
 
-                $thumbnail = Image::make(storage_path('app/' . $ruta))->fit(300, 200)->save(storage_path('app/public/imagenes/thumbnail/' . 'thumbnail-' . $nombreimagen));
+                $thumbnail = Image::make(storage_path('app/' . $ruta))->fit(300, 200)->save(storage_path('app/public/images/thumbnails/' . 'thumbnail-' . $nombreimagen));
 
                 $imagenBD=$this->imagen->create([
                     'ActividadPK'=>$actividad->idActividad,
