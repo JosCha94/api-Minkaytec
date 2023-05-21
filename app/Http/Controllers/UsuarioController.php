@@ -110,39 +110,63 @@ class UsuarioController extends Controller
                 'password' => ['required'],
             ]);
 
-            if (Auth::attempt($datos)) {
-                // $user = Auth::user();
-                if (Auth::user()->estado != 1) {
-                    Auth::logout();
-                    return json_encode('El usuario no esta activo');
-                } else {
-                    // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
-                    $user = Usuario::find(Auth::user()->idUsuario);
-                    $expira = now();
-                    $expira->modify('+4 hours');
-                    $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
+            // if (Auth::attempt($datos)) {
+            //     // $user = Auth::user();
+            //     if (Auth::user()->estado != 1) {
+            //         Auth::logout();
+            //         return json_encode('El usuario no esta activo');
+            //     } else {
+            //         // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
+            //         $user = Usuario::find(Auth::user()->idUsuario);
+            //         $expira = now();
+            //         $expira->modify('+4 hours');
+            //         $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
 
-                    // $cookie = cookie('cookie_minkaytec', $token, 60 * 24);
-                    // return response(["token" => $token])->withoutCookie($cookie);
-                    return response()->json([
-                        "token" => $token,
-                        'estado' => 1,
-                        'message' => 'Bienvenido'
-                    ]);
-                    // ->withCookie(
-                    //     $cookie);
-                    // return response('¡Inicio de sesión exitoso!')->withCookie(
-                    //     cookie('token_cookie', $token, 60*24, '/', null, false, false)
-                    // );
-                    // return response()
-                    //     ->json(['estado' => 1,'message' => 'Bienvenido'])
-                    //     ->withCookie(cookie('minka_cookie', 'cookie_value', 60 * 24, null, null, false, false));
-                }
+            //         // $cookie = cookie('cookie_minkaytec', $token, 60 * 24);
+            //         // return response(["token" => $token])->withoutCookie($cookie);
+            //         return response()->json([
+            //             "token" => $token,
+            //             'estado' => $user,
+            //             'message' => 'Bienvenido'
+            //         ]);
+            //     }
+            // } else {
+            //     // return response('Credenciales del usuario incorrectas');
+            //     return response()->json([
+            //         'estado' => 0,
+            //         'message' => 'Credenciales del usuario incorrectas'
+            //     ]);
+            // }
+            
+            $user = Usuario::join('usuario_rol', 'usuarios.idUsuario', '=', 'usuario_rol.idUsuario')
+                ->join('roles', 'usuario_rol.idRol', '=', 'roles.idRol')
+                ->where('usuarios.correo', $datos['correo'])
+                ->where('usuarios.estado', 1)
+                ->where(function ($query) {
+                    $query->Where(function ($q) {
+                        $q->where('roles.nombre', 'Cliente')
+                            ->where('usuario_rol.estado', 1);
+                    });
+                })
+                ->select('usuarios.idUsuario', 'usuarios.password', 'usuario_rol.idUsuarioRol as Cliente')
+                ->first();
+
+            if (!$user || !Hash::check($datos['password'], $user->password)) {
+                return json_encode('Credenciales del usuario incorrectas o el usuario no tiene permisos para acceder');
             } else {
-                // return response('Credenciales del usuario incorrectas');
+
+                $expira = now();
+                $expira->modify('+4 hours');
+                $token = $user->createToken('token', ['read', 'create'], $expira);
+
+                $token->accessToken->idUsuarioRol = $user->idUsuarioRol; // Agregar idUsuarioRol al token
+            
+                $tokenString = $token->plainTextToken;
+
                 return response()->json([
-                    'estado' => 0,
-                    'message' => 'Credenciales del usuario incorrectas'
+                    "token" => $tokenString,
+                    'estado' => 1,
+                    'message' => 'Bienvenido'
                 ]);
             }
         } catch (Exception $e) {
@@ -179,24 +203,52 @@ class UsuarioController extends Controller
 
     public function showUsuario(Request $request)
     {
-        try {
+        // try {
 
-            $usuario = Usuario::find(Auth::user()->idUsuario);
-            // $usuario = Auth::user();
-
+        //     // $usuario = Usuario::find(Auth::user()->idUsuario);
+        //     $usuario = Auth::user();
+        //     $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
  
+        //     return response()->json([
+        //         'estado' => 1,
+        //         'message' => $usuario,
+        //         'id'=> $idUsuarioRol
+        //     ]);
+        // } catch (Exception $e) {
+        //     $msj = $e->getMessage();
+        //     // return $msj;
+        //     return response()->json([
+        //         'estado' => 1,
+        //         'message' => $msj,
+        //         // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
+                
+        //     ]);
+        // }
+        try {
+            $user = Auth::user();
+            $idUsuarioRol = $user->accessToken->idUsuarioRol; // Accede al idUsuarioRol desde el token
+            
+            // Accede a los demás datos del usuario
+            $idUsuario = $user->idUsuario;
+            $nombre = $user->nombre;
+            $email = $user->email;
+            // ... accede a otras propiedades según tus necesidades
+    
             return response()->json([
                 'estado' => 1,
-                'message' => $usuario
+                'data' => [
+                    'idUsuarioRol' => $idUsuarioRol,
+                    'idUsuario' => $idUsuario,
+                    'nombre' => $nombre,
+                    'email' => $email,
+                    // ... incluye otros datos que deseas mostrar
+                ],
             ]);
         } catch (Exception $e) {
             $msj = $e->getMessage();
-            // return $msj;
             return response()->json([
-                'estado' => 1,
-                'message' => $msj,
-                // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
-                
+                'estado' => 0,
+                'mensaje' => $msj,
             ]);
         }
     }
@@ -284,7 +336,7 @@ class UsuarioController extends Controller
             } else {
                 return response()->json([
                     'estado' => 0,
-                    'message' => 'No se pudo actualizar la contraseña, intentelo mas tarde'
+                    'message' => 'La contraseña antigua no es la correcta'
                 ], 400);
             }
         } catch (Exception $e) {
