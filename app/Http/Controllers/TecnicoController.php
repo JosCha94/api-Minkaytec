@@ -50,28 +50,28 @@ class TecnicoController extends Controller
                 ->where('usuarios.correo', $datos['correo'])
                 ->where('usuarios.estado', 1)
                 ->where(function ($query) {
-                    $query->where(function ($q) {
-                        $q->where('roles.nombre', 'tecnico')
-                            ->where('usuario_rol.estado', 1);
-                    })->orWhere(function ($q) {
-                        $q->where('roles.nombre', 'Cliente')
+                    $query->Where(function ($q) {
+                        $q->where('roles.nombre', 'Tecnico')
                             ->where('usuario_rol.estado', 1);
                     });
                 })
-                ->select('usuarios.idUsuario', 'usuarios.password', 'usuario_rol.idUsuarioRol')
+                ->select('usuarios.idUsuario', 'usuarios.password', 'usuario_rol.idUsuarioRol as Cliente')
                 ->first();
-        
+
             if (!$user || !Hash::check($datos['password'], $user->password)) {
                 return json_encode('Credenciales del usuario incorrectas o el usuario no tiene permisos para acceder');
             } else {
 
-                // $user = Usuario::find(Auth::user()->idUsuario);
-                    $expira = now();
-                    $expira->modify('+4 hours');
-                    $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
+                $expira = now();
+                $expira->modify('+4 hours');
+                $token = $user->createToken('token', ['read', 'create'], $expira);
+
+                $token->accessToken->idUsuarioRol = $user->idUsuarioRol; // Agregar idUsuarioRol al token
+            
+                $tokenString = $token->plainTextToken;
 
                 return response()->json([
-                    "token" => $token,
+                    "token" => $tokenString,
                     'estado' => 1,
                     'message' => 'Bienvenido'
                 ]);
