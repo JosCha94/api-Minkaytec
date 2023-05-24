@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Route;
 
 // USUARIOS
 Route::get('/usuarios', [UsuarioController::class, 'obtenerUsuarios']);
+//Ejemploparaobtener un usuario con su rol
+Route::get('/Todos/Usuarios', [UsuarioController::class, 'showusuarios']);
 Route::post('/usuariocreate', [UsuarioController::class, 'crearUsuario']);
 Route::post('/usuariologin', [UsuarioController::class, 'loginUsuario']);
 

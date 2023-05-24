@@ -21,6 +21,13 @@ class UsuarioController extends Controller
     //     $this->UserRolController = $usuarioRolController;
     // }
 
+    protected $usuario;
+
+    public function __construct(Usuario $usuario)
+    {
+        $this->usuario = $usuario;
+    }
+
     public function obtenerUsuarios()
     {
         // $usuarios = Usuario::all();
@@ -184,7 +191,7 @@ class UsuarioController extends Controller
             $usuario = Usuario::find(Auth::user()->idUsuario);
             // $usuario = Auth::user();
 
- 
+
             return response()->json([
                 'estado' => 1,
                 'message' => $usuario
@@ -196,7 +203,7 @@ class UsuarioController extends Controller
                 'estado' => 1,
                 'message' => $msj,
                 // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
-                
+
             ]);
         }
     }
@@ -291,6 +298,23 @@ class UsuarioController extends Controller
             $msj = $e->getMessage();
             $code = $e->getCode();
 
+            return response()->json([
+                'estado' => 0,
+                'message' => $msj
+            ]);
+        }
+    }
+
+    //Ejemplo para obtener un usuario con su rol
+    public function showusuarios(){
+        try {
+            $usuarios = $this->usuario->RolUsuario('Tecnicos',1);
+            return response()->json([
+                'estado' => 1,
+                'message' => $usuarios
+            ]);
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
             return response()->json([
                 'estado' => 0,
                 'message' => $msj
