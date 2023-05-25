@@ -176,7 +176,7 @@ class UsuarioController extends Controller
 
             $usuario = Usuario::find(Auth::user()->idUsuario);
             // $usuario = Auth::user()->roles->pluck('pivot')->pluck('idUsuarioRol');
-            // $usuario = Auth::user()->roles->where('nombre', 'Cliente')->pluck('pivot.idUsuarioRol');
+            // $usuario = Auth::user()->roles->where('nombre', 'Tenico')->pluck('pivot.idUsuarioRol');
             // $usuario = Auth::user()->roles->pluck('nombre');
             // $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
 
