@@ -21,6 +21,13 @@ class UsuarioController extends Controller
     //     $this->UserRolController = $usuarioRolController;
     // }
 
+    protected $usuario;
+
+    public function __construct(Usuario $usuario)
+    {
+        $this->usuario = $usuario;
+    }
+
     public function obtenerUsuarios()
     {
         // $usuarios = Usuario::all();
@@ -179,6 +186,7 @@ class UsuarioController extends Controller
             // $usuario = Auth::user()->roles->where('nombre', 'Cliente')->pluck('pivot.idUsuarioRol');
             // $usuario = Auth::user()->roles->pluck('nombre');
             // $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
+
 
             return response()->json([
                 'estado' => 1,
