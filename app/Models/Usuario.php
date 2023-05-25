@@ -37,7 +37,7 @@ class Usuario extends Authenticatable
 
     public function Roles()
     {
-        return $this->belongsToMany(Rol::class, 'usuario_rol', 'idUsuario', 'idRol')->withPivot('estado')->withTimestamps();
+        return $this->belongsToMany(Rol::class, 'usuario_rol', 'idUsuario', 'idRol')->withPivot('idUsuarioRol','estado');
     }
     //Funcion para sacar un rol en especifico de un usuario en especifico
     public function RolUsuario($rol, $idUsuario)

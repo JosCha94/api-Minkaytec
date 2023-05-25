@@ -36,4 +36,45 @@ class TecnicoController extends Controller
             ]);
         }
     }
+
+    public function loginUsuarioTecAdmin(Request $request)
+    {
+        try {
+            $datos = $request->validate([
+                'correo' => ['required', 'email'],
+                'password' => ['required'],
+            ]);
+
+            if (Auth::attempt($datos)) {
+                $roles = Auth::user()->roles->pluck('nombre')->toArray();
+                if (Auth::user()->estado != 1) {
+                    Auth::logout();
+                    return json_encode('El usuario no esta activo');
+                } elseif (!in_array("Tecnico", $roles)) {
+
+                    Auth::logout();
+                    return json_encode('El usuario no tiene permiso para acceder aqui');
+                } else {
+                    $user = Usuario::find(Auth::user()->idUsuario);
+                    $expira = now();
+                    $expira->modify('+4 hours');
+                    $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
+                }
+                return response()->json([
+                    "token" => $token,
+                    'estado' => 1,
+                    'message' => 'Bienvenido'
+                ]);
+            } else {
+
+                return response()->json([
+                    'estado' => 0,
+                    'message' => 'Credenciales del usuario incorrectas'
+                ]);
+            }
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            return $msj;
+        }
+    }
 }
