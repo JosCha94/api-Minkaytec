@@ -94,19 +94,12 @@ class SolicitudController extends Controller
      * @param  \App\Models\Solicitud  $solicitud
      * @return \Illuminate\Http\Response
      */
-    public function showSolicitud()
+    public function showSolicitudes()
     {
         try {
-            // $usuario = Usuario::join('usuario_rol', 'usuarios.idUsuario', '=', 'usuario_rol.idUsuario')
-            //     ->join('roles', 'usuario_rol.idRol', '=', 'roles.idRol')
-            //     ->where('roles.nombre', '=', 'Cliente')
-            //     ->where('usuarios.idUsuario', '=', Auth::user()->idUsuario)
-            //     ->select('usuario_rol.idUsuarioRol')
-            //     ->first();
+            $usuario = Auth::user()->roles->where('nombre', 'Cliente')->pluck('pivot.idUsuarioRol');
 
-            // // $solicitudes = Solicitud::where('ClientePK', '=', $usuario);
-
-            $sql = "CALL SP_obtenerSolicitud(21,@resp)";
+            $sql = "CALL SP_obtenerSolicitud($usuario[0],@resp)";
         $solicitudes = DB::select($sql);
         return json_encode($solicitudes);
 

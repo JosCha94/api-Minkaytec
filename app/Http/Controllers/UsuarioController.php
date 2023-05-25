@@ -174,9 +174,10 @@ class UsuarioController extends Controller
     {
         try {
 
-            // $usuario = Usuario::find(Auth::user()->idUsuario);
+            $usuario = Usuario::find(Auth::user()->idUsuario);
             // $usuario = Auth::user()->roles->pluck('pivot')->pluck('idUsuarioRol');
-            $usuario = Auth::user()->roles->pluck('nombre');
+            // $usuario = Auth::user()->roles->where('nombre', 'Cliente')->pluck('pivot.idUsuarioRol');
+            // $usuario = Auth::user()->roles->pluck('nombre');
             // $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
 
             return response()->json([
@@ -194,38 +195,6 @@ class UsuarioController extends Controller
 
             ]);
         }
-
-        // --------------------------------------------
-
-        // try {
-        //     $user = Auth::user();
-        //     // $idUsuarioRol = $user->accessToken->Tecnico; // Accede al idUsuarioRol desde el token
-
-        //     // Accede a los demás datos del usuario
-        //     $idUsuario = $user->idUsuario;
-        //     $nombre = $user->nombres;
-        //     $email = $user->correo;
-        //     // ... accede a otras propiedades según tus necesidades
-
-        //     return response()->json([
-        //         'estado' => 1,
-        //         'data' => [
-        //             'idUsuarioRol' => $user,
-        //             'idUsuario' => $idUsuario,
-        //             'nombre' => $nombre,
-        //             'email' => $email,
-        //             // ... incluye otros datos que deseas mostrar
-        //         ],
-        //     ]);
-        // } catch (Exception $e) {
-        //     $msj = $e->getMessage();
-        //     return response()->json([
-        //         'estado' => 0,
-        //         'mensaje' => $msj,
-        //     ]);
-        // }
-
-
     }
 
 
