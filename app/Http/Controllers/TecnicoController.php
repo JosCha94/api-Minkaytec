@@ -44,36 +44,32 @@ class TecnicoController extends Controller
                 'correo' => ['required', 'email'],
                 'password' => ['required'],
             ]);
-        
-            $user = Usuario::join('usuario_rol', 'usuarios.idUsuario', '=', 'usuario_rol.idUsuario')
-                ->join('roles', 'usuario_rol.idRol', '=', 'roles.idRol')
-                ->where('usuarios.correo', $datos['correo'])
-                ->where('usuarios.estado', 1)
-                ->where(function ($query) {
-                    $query->Where(function ($q) {
-                        $q->where('roles.nombre', 'Tecnico')
-                            ->where('usuario_rol.estado', 1);
-                    });
-                })
-                ->select('usuarios.idUsuario', 'usuarios.password', 'usuario_rol.idUsuarioRol as Cliente')
-                ->first();
 
-            if (!$user || !Hash::check($datos['password'], $user->password)) {
-                return json_encode('Credenciales del usuario incorrectas o el usuario no tiene permisos para acceder');
-            } else {
+            if (Auth::attempt($datos)) {
+                $roles = Auth::user()->roles->pluck('nombre')->toArray();
+                if (Auth::user()->estado != 1) {
+                    Auth::logout();
+                    return json_encode('El usuario no esta activo');
+                } elseif (!in_array("Tecnico", $roles)) {
 
-                $expira = now();
-                $expira->modify('+4 hours');
-                $token = $user->createToken('token', ['read', 'create'], $expira);
-
-                $token->accessToken->idUsuarioRol = $user->idUsuarioRol; // Agregar idUsuarioRol al token
-            
-                $tokenString = $token->plainTextToken;
-
+                    Auth::logout();
+                    return json_encode('El usuario no tiene permiso para acceder aqui');
+                } else {
+                    $user = Usuario::find(Auth::user()->idUsuario);
+                    $expira = now();
+                    $expira->modify('+4 hours');
+                    $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
+                }
                 return response()->json([
-                    "token" => $tokenString,
+                    "token" => $token,
                     'estado' => 1,
                     'message' => 'Bienvenido'
+                ]);
+            } else {
+
+                return response()->json([
+                    'estado' => 0,
+                    'message' => 'Credenciales del usuario incorrectas'
                 ]);
             }
         } catch (Exception $e) {

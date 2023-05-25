@@ -110,34 +110,6 @@ class UsuarioController extends Controller
                 'password' => ['required'],
             ]);
 
-            // if (Auth::attempt($datos)) {
-            //     // $user = Auth::user();
-            //     if (Auth::user()->estado != 1) {
-            //         Auth::logout();
-            //         return json_encode('El usuario no esta activo');
-            //     } else {
-            //         // $user = Usuario::where('idUsuario', Auth::user()->idUsuario)->first();
-            //         $user = Usuario::find(Auth::user()->idUsuario);
-            //         $expira = now();
-            //         $expira->modify('+4 hours');
-            //         $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
-
-            //         // $cookie = cookie('cookie_minkaytec', $token, 60 * 24);
-            //         // return response(["token" => $token])->withoutCookie($cookie);
-            //         return response()->json([
-            //             "token" => $token,
-            //             'estado' => $user,
-            //             'message' => 'Bienvenido'
-            //         ]);
-            //     }
-            // } else {
-            //     // return response('Credenciales del usuario incorrectas');
-            //     return response()->json([
-            //         'estado' => 0,
-            //         'message' => 'Credenciales del usuario incorrectas'
-            //     ]);
-            // }
-            
             $user = Usuario::join('usuario_rol', 'usuarios.idUsuario', '=', 'usuario_rol.idUsuario')
                 ->join('roles', 'usuario_rol.idRol', '=', 'roles.idRol')
                 ->where('usuarios.correo', $datos['correo'])
@@ -148,23 +120,20 @@ class UsuarioController extends Controller
                             ->where('usuario_rol.estado', 1);
                     });
                 })
-                ->select('usuarios.idUsuario', 'usuarios.password', 'usuario_rol.idUsuarioRol as Cliente')
+                ->select('usuarios.idUsuario', 'usuarios.password')
                 ->first();
 
             if (!$user || !Hash::check($datos['password'], $user->password)) {
                 return json_encode('Credenciales del usuario incorrectas o el usuario no tiene permisos para acceder');
             } else {
-
+   
                 $expira = now();
                 $expira->modify('+4 hours');
-                $token = $user->createToken('token', ['read', 'create'], $expira);
+                $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
 
-                $token->accessToken->idUsuarioRol = $user->idUsuarioRol; // Agregar idUsuarioRol al token
-            
-                $tokenString = $token->plainTextToken;
 
                 return response()->json([
-                    "token" => $tokenString,
+                    "token" => $token,
                     'estado' => 1,
                     'message' => 'Bienvenido'
                 ]);
@@ -203,55 +172,62 @@ class UsuarioController extends Controller
 
     public function showUsuario(Request $request)
     {
-        // try {
-
-        //     // $usuario = Usuario::find(Auth::user()->idUsuario);
-        //     $usuario = Auth::user();
-        //     $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
- 
-        //     return response()->json([
-        //         'estado' => 1,
-        //         'message' => $usuario,
-        //         'id'=> $idUsuarioRol
-        //     ]);
-        // } catch (Exception $e) {
-        //     $msj = $e->getMessage();
-        //     // return $msj;
-        //     return response()->json([
-        //         'estado' => 1,
-        //         'message' => $msj,
-        //         // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
-                
-        //     ]);
-        // }
         try {
-            $user = Auth::user();
-            $idUsuarioRol = $user->accessToken->idUsuarioRol; // Accede al idUsuarioRol desde el token
-            
-            // Accede a los demás datos del usuario
-            $idUsuario = $user->idUsuario;
-            $nombre = $user->nombre;
-            $email = $user->email;
-            // ... accede a otras propiedades según tus necesidades
-    
+
+            // $usuario = Usuario::find(Auth::user()->idUsuario);
+            // $usuario = Auth::user()->roles->pluck('pivot')->pluck('idUsuarioRol');
+            $usuario = Auth::user()->roles->pluck('nombre');
+            // $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
+
             return response()->json([
                 'estado' => 1,
-                'data' => [
-                    'idUsuarioRol' => $idUsuarioRol,
-                    'idUsuario' => $idUsuario,
-                    'nombre' => $nombre,
-                    'email' => $email,
-                    // ... incluye otros datos que deseas mostrar
-                ],
+                'message' => $usuario,
+                // 'id'=> $idUsuarioRol
             ]);
         } catch (Exception $e) {
             $msj = $e->getMessage();
+            // return $msj;
             return response()->json([
-                'estado' => 0,
-                'mensaje' => $msj,
+                'estado' => 1,
+                'message' => $msj,
+                // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
+
             ]);
         }
+
+        // --------------------------------------------
+
+        // try {
+        //     $user = Auth::user();
+        //     // $idUsuarioRol = $user->accessToken->Tecnico; // Accede al idUsuarioRol desde el token
+
+        //     // Accede a los demás datos del usuario
+        //     $idUsuario = $user->idUsuario;
+        //     $nombre = $user->nombres;
+        //     $email = $user->correo;
+        //     // ... accede a otras propiedades según tus necesidades
+
+        //     return response()->json([
+        //         'estado' => 1,
+        //         'data' => [
+        //             'idUsuarioRol' => $user,
+        //             'idUsuario' => $idUsuario,
+        //             'nombre' => $nombre,
+        //             'email' => $email,
+        //             // ... incluye otros datos que deseas mostrar
+        //         ],
+        //     ]);
+        // } catch (Exception $e) {
+        //     $msj = $e->getMessage();
+        //     return response()->json([
+        //         'estado' => 0,
+        //         'mensaje' => $msj,
+        //     ]);
+        // }
+
+
     }
+
 
 
     public function updateUsuario(Request $request)
@@ -349,5 +325,4 @@ class UsuarioController extends Controller
             ]);
         }
     }
-
 }
