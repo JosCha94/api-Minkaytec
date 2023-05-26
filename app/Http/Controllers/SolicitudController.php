@@ -97,7 +97,7 @@ class SolicitudController extends Controller
     public function showSolicitudes()
     {
         try {
-            $usuario = Auth::user()->roles->where('nombre', 'Cliente')->pluck('pivot.idUsuarioRol');
+            $usuario = Auth::user()->idUsuario;
 
             $sql = "CALL SP_obtenerSolicitud($usuario[0],@resp)";
         $solicitudes = DB::select($sql);

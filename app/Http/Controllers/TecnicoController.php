@@ -49,24 +49,28 @@ class TecnicoController extends Controller
                 $roles = Auth::user()->roles->pluck('nombre')->toArray();
                 if (Auth::user()->estado != 1) {
                     Auth::logout();
-                    return json_encode('El usuario no esta activo');
-                } elseif (!in_array("Tecnico", $roles)) {
-
-                    Auth::logout();
-                    return json_encode('El usuario no tiene permiso para acceder aqui');
-                } else {
+                    return response()->json([
+                        'estado' => 0,
+                        'message' => 'El usuario no esta activo'
+                    ]);
+                } elseif (in_array("Tecnico", $roles) || in_array("Administrador", $roles) ) {
                     $user = Usuario::find(Auth::user()->idUsuario);
                     $expira = now();
                     $expira->modify('+4 hours');
                     $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
+                } else {
+                    Auth::logout();
+                    return response()->json([
+                        'estado' => 0,
+                        'message' => 'El usuario no tiene permiso para acceder aqui'
+                    ]);
                 }
                 return response()->json([
                     "token" => $token,
                     'estado' => 1,
-                    'message' => 'Bienvenido'
+                    'message' => Auth::user()->nombres.' '.Auth::user()->apellidos 
                 ]);
             } else {
-
                 return response()->json([
                     'estado' => 0,
                     'message' => 'Credenciales del usuario incorrectas'

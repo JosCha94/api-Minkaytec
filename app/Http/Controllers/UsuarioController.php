@@ -135,7 +135,7 @@ class UsuarioController extends Controller
                 return response()->json([
                     "token" => $token,
                     'estado' => 1,
-                    'message' => 'Bienvenido'
+                    'message' => Auth::user()->nombres.' '.Auth::user()->apellidos 
                 ]);
             }
         } catch (Exception $e) {
@@ -179,6 +179,7 @@ class UsuarioController extends Controller
             // $usuario = Auth::user()->roles->where('nombre', 'Tenico')->pluck('pivot.idUsuarioRol');
             // $usuario = Auth::user()->roles->pluck('nombre');
             // $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
+            // $usuario = Auth::user()->roles->where('nombre', 'Cliente')->pluck('pivot.idUsuarioRol');
 
             return response()->json([
                 'estado' => 1,
