@@ -34,6 +34,7 @@ class UsuarioController extends Controller
 
     public function crearUsuario(Request $request, UsuarioRolController $usuarioRolController)
     {
+        $estado = 0;
         try {
             DB::beginTransaction();
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null && $request->password != null) {
@@ -63,15 +64,11 @@ class UsuarioController extends Controller
                 $usuarioRolController->storeUsrRol($request, $usuario->idUsuario, 2);
                 DB::commit();
 
-                return response()->json([
-                    'estado' => 1,
-                    'message' => 'Se creo al usuario'
-                ]);
+                $estado = 1;
+                $msj = 'Se creo al usuario';
+
             } else {
-                return response()->json([
-                    'estado' => 0,
-                    'message' => 'No se pudo agregar al usuario, complete todos los campos'
-                ]);
+                $msj = 'No se pudo agregar al usuario, complete todos los campos';
             }
         } catch (Exception $e) {
 
@@ -81,29 +78,32 @@ class UsuarioController extends Controller
             $code = $e->getCode();
 
             if ($error = strrpos($msj, 'usuarios_numero_documento_unique') != false) {
-                return response()->json([
-                    'estado' => 0,
-                    'message' => 'Ese numero de documento ya se encuemtra registrado en el sistema'
-                ]);
+
+                $msj = 'Ese numero de documento ya se encuemtra registrado en el sistema';
+
             } elseif ($error = strrpos($msj, 'usuarios_correo_unique') != false) {
-                return response()->json([
-                    'estado' => 0,
-                    'message' => 'Esa dirección de correo ya se encuemtra registrado en el sistema para un usuario'
-                ]);
+
+                $msj = 'Esa dirección de correo ya se encuemtra registrado en el sistema para un usuario';
+
             } else {
-                return response()->json([
-                    'estado' => 0,
-                    // 'message' => 'No se ha podido crear al usuario, intentelo mas tarde'
-                    'message' => $msj
-                ]);
+
+                $msj = 'No se ha podido crear al usuario, intentelo mas tarde';
+
             }
         }
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj,
+        ]);
     }
 
     // SESION USER
 
     public function loginUsuario(Request $request)
     {
+        $token = null;
+        $estado = 0;
+
         try {
             $datos = $request->validate([
                 'correo' => ['required', 'email'],
@@ -126,82 +126,78 @@ class UsuarioController extends Controller
             if (!$user || !Hash::check($datos['password'], $user->password)) {
                 return json_encode('Credenciales del usuario incorrectas o el usuario no tiene permisos para acceder');
             } else {
-   
+
                 $expira = now();
                 $expira->modify('+4 hours');
                 $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
-
-
-                return response()->json([
-                    "token" => $token,
-                    'estado' => 1,
-                    'message' => Auth::user()->nombres.' '.Auth::user()->apellidos 
-                ]);
+                $estado = 1;
+                $msj = Auth::user()->nombres . ' ' . Auth::user()->apellidos;
             }
         } catch (Exception $e) {
             $msj = $e->getMessage();
-            return $msj;
+  
         }
+        return response()->json([
+            "token" => $token,
+            'estado' => $estado,
+            'message' => $msj,
+        ]);
     }
 
     public function logoutUsuario(Request $request)
     {
+        $estado = 0;
         try {
             // $request->user()->tokens()->where('id', $request->user()->currentAccessToken()->id)->delete();
             $request->user()->currentAccessToken()->delete();
             // $request->user()->tokens()->delete();
             // Auth::logout();
             // $cookie = Cookie::forget('cookie_minkaytec');
+            $msj = 'CHau';
+            $estado = 1;
 
-
-            return response()->json([
-                'estado' => 1,
-                'message' => 'CHau'
-            ]);
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
-
-            return response()->json([
-                'estado' => 0,
-                'message' => $msj
-            ]);
         }
+        
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj
+        ]);
     }
 
 
     public function showUsuario(Request $request)
     {
+        $estado = 0;
         try {
-
-            $usuario = Usuario::find(Auth::user()->idUsuario);
+            $msj = Usuario::find(Auth::user()->idUsuario);
+            $estado = 1;
             // $usuario = Auth::user()->roles->pluck('pivot')->pluck('idUsuarioRol');
             // $usuario = Auth::user()->roles->where('nombre', 'Tenico')->pluck('pivot.idUsuarioRol');
             // $usuario = Auth::user()->roles->pluck('nombre');
             // $idUsuarioRol = $usuario->accessToken->idUsuarioRol;
             // $usuario = Auth::user()->roles->where('nombre', 'Cliente')->pluck('pivot.idUsuarioRol');
 
-            return response()->json([
-                'estado' => 1,
-                'message' => $usuario,
-                // 'id'=> $idUsuarioRol
-            ]);
         } catch (Exception $e) {
             $msj = $e->getMessage();
             // return $msj;
-            return response()->json([
-                'estado' => 1,
-                'message' => $msj,
-                // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
-
-            ]);
         }
+
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj,
+            // 'message' => 'No se ha podido cargar los datos, vuelva a intentarlo',
+
+        ]);
     }
 
 
 
     public function updateUsuario(Request $request)
     {
+        $estado = 0;
         try {
 
             if ($request->nombres != null && $request->apellidos != null && $request->tipo_documento != null && $request->numero_documento != null && $request->telefono != null && $request->correo != null) {
@@ -225,42 +221,37 @@ class UsuarioController extends Controller
                 $usuario->correo = $request->correo;
                 $usuario->save();
 
-                return response()->json([
-                    'estado' => 1,
-                    'message' => 'Se actualizo al usuario'
-                ], 201);
+                $estado = 1;
+                $msj = 'Se actualizo al usuario';
+
             } else {
-                return response()->json([
-                    'estado' => 0,
-                    'message' => 'No se pudo actualizar al usuario, intentelo mas tarde'
-                ], 400);
+                $msj='No se pudo actualizar al usuario, intentelo mas tarde';
             }
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
 
             if ($error = strrpos($msj, 'usuarios_numero_documento_unique') != false) {
-                return response()->json([
-                    'estado' => 0,
-                    'message' => 'Ese numero de documento ya se encuemtra registrado para otro usuario'
-                ]);
+
+                $msj = 'Ese numero de documento ya se encuemtra registrado para otro usuario';
+  
             } elseif ($error = strrpos($msj, 'usuarios_correo_unique') != false) {
-                return response()->json([
-                    'estado' => 0,
-                    'message' => 'Esa dirección de correo ya se encuemtra registrado en el sistema para otro usuario'
-                ]);
+                $msj = 'Esa dirección de correo ya se encuemtra registrado en el sistema para otro usuario';
+
             } else {
-                return response()->json([
-                    'estado' => 0,
-                    // 'message'=>'No se ha podido actualizar al usuario'
-                    'message' => $msj
-                ]);
+                $msj = 'No se ha podido actualizar al usuario';
             }
         }
+
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj,
+        ]);
     }
 
     public function updatePassUsuario(Request $request)
     {
+        $estado = 0;
         try {
             $usuario = Usuario::find(Auth::user()->idUsuario);
             $request->validate([
@@ -275,24 +266,21 @@ class UsuarioController extends Controller
 
                 $usuario->update(['password' => Hash::make($request->contraseña)]);
 
-                return response()->json([
-                    'estado' => 1,
-                    'message' => 'Se actualizo la contraseña del usuario'
-                ], 201);
+                $estado = 1;
+                $msj = 'Se actualizo la contraseña del usuario';
+
             } else {
-                return response()->json([
-                    'estado' => 0,
-                    'message' => 'La contraseña antigua no es la correcta'
-                ], 400);
+                $msj = 'La contraseña antigua no es la correcta';
+
             }
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
-
-            return response()->json([
-                'estado' => 0,
-                'message' => $msj
-            ]);
         }
+
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj
+        ]);
     }
 }

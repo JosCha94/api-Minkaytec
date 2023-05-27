@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Http\Controllers\SolicitudUsuarioRolTecnicoController;
 use App\Models\Solicitud;
 use App\Models\Usuario;
@@ -40,9 +41,10 @@ class SolicitudController extends Controller
      */
     public function storeSolicitud(Request $request)
     {
+        $estado = 0;
         try {
             // $services = implode(',', $request->servicio);
-          $request->validate([
+            $request->validate([
                 'servicios' => 'required',
                 'equipo' => 'required',
                 'atencion' => 'required|in:remota,domicilio',
@@ -53,7 +55,6 @@ class SolicitudController extends Controller
                 'tecnico' => 'required',
 
             ]);
-
 
             $services = implode(',', $request->servicios);
 
@@ -67,25 +68,24 @@ class SolicitudController extends Controller
             $hora = $request->hora;
             $tecnico_id = $request->tecnico;
 
-        
-            $result = DB::select('CALL SP_createSolicitud(?, ?, ?, ?, ?, ?, ?, ?, ?, @resp)',
-                                    array($user_id, $servicios, $equipo, $atencion, $problema, $direccion, $fecha, $hora, $tecnico_id));
-        
+
+            $result = DB::select(
+                'CALL SP_createSolicitud(?, ?, ?, ?, ?, ?, ?, ?, ?, @resp)',
+                array($user_id, $servicios, $equipo, $atencion, $problema, $direccion, $fecha, $hora, $tecnico_id)
+            );
+
             $response = DB::select('SELECT @resp AS respuesta');
-            $respuesta = $response[0]->respuesta;
-        
-            return response()->json([
-                'estado' => 1,
-                'message' => $respuesta
-            ]);
-        } catch (Exception $e) {          
+            $msj = $response[0]->respuesta;
+            $estado = 1;
+        } catch (Exception $e) {
             $msj = $e->getMessage();
-            return response()->json([
-                'estado' => 0,
-                // 'message'=>$msj,
-                'message' => 'Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente'
-            ]);
+            $msj = 'Ocurrio un error y no se ha podido hacer la solicitud, intentelo nuevamente';
         }
+
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj,
+        ]);
     }
 
     /**
@@ -96,28 +96,46 @@ class SolicitudController extends Controller
      */
     public function showSolicitudes()
     {
+        $estado = 0;
         try {
             $usuario = Auth::user()->idUsuario;
 
-            $sql = "CALL SP_obtenerSolicitud($usuario[0],@resp)";
-        $solicitudes = DB::select($sql);
-        return json_encode($solicitudes);
-
-            return response()->json([
-                'estado' => 1,
-                'message' => $solicitudes
-            ]);
+            $sql = "CALL SP_obtenerSolicitud($usuario,@resp)";
+            $msj = DB::select($sql);
+            $estado = 1;
         } catch (Exception $e) {
             $msj = $e->getMessage();
             $code = $e->getCode();
-
-            return response()->json([
-                'estado' => 0,
-                // 'message' => 'No se puede mostrar a los tecnicos por ahora',
-                'message' => $msj
-            ]);
         }
-    
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj
+        ]);
+    }
+
+    public function showSolicitudesTecnico()
+    {
+        $estado = 0;
+        try {
+            $tecnico = Auth::user()->roles->where('nombre', 'Tecnico')->pluck('pivot.idUsuarioRol');;
+
+            $msj = Solicitud::join('solicitud_usuario_rol_tecnico', 'solicitudes.idSolicitud', '=', 'solicitud_usuario_rol_tecnico.idSolicitud')
+                ->where('solicitud_usuario_rol_tecnico.TecnicoPK', '=', $tecnico[0])
+                ->where('solicitud_usuario_rol_tecnico.estado', '!=', 'Aceptada')
+                ->select('*')
+                ->get();
+            $estado = 1;
+
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+            // $msj = 'No se puede mostrar a las solicitudes pot ahora';
+        }
+
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj
+        ]);
     }
 
     /**
@@ -154,5 +172,3 @@ class SolicitudController extends Controller
         //
     }
 }
-
-

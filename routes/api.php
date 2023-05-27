@@ -52,13 +52,20 @@ Route::post('/tecadminlogin', [TecnicoController::class, 'loginUsuarioTecAdmin']
 Route::get('/servicios', [ServicioController::class, 'showServicios']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
+// CLIENTE
+// ------------ USUARIO 
     Route::get('/usuario', [UsuarioController::class, 'showUsuario']);
     Route::post('/usuariologout', [UsuarioController::class, 'logoutUsuario']);
     Route::put('/usuarioupdate', [UsuarioController::class, 'updateUsuario']);
     Route::put('/usuarioupdatepass', [UsuarioController::class, 'updatePassUsuario']);
-    // SOLICITUD
+    // ----------- SOLICITUD
     Route::post('/solicitudcreate', [SolicitudController::class, 'storeSolicitud']);
     Route::get('/solicitudes', [SolicitudController::class, 'showSolicitudes']);
+
+    // TECNICOS
+    // ----------- SOLICITUD
+    Route::get('/solicitudestecnico', [SolicitudController::class, 'showSolicitudesTecnico']);
+
 });
 
 
