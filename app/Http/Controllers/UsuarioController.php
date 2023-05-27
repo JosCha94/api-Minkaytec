@@ -120,7 +120,7 @@ class UsuarioController extends Controller
                             ->where('usuario_rol.estado', 1);
                     });
                 })
-                ->select('usuarios.idUsuario', 'usuarios.password')
+                ->select('usuarios.idUsuario', 'usuarios.password','usuarios.nombres','usuarios.apellidos')
                 ->first();
 
             if (!$user || !Hash::check($datos['password'], $user->password)) {
@@ -131,7 +131,7 @@ class UsuarioController extends Controller
                 $expira->modify('+4 hours');
                 $token = $user->createToken('token', ['read', 'create'], $expira)->plainTextToken;
                 $estado = 1;
-                $msj = Auth::user()->nombres . ' ' . Auth::user()->apellidos;
+                $msj = $user->nombres . ' ' . $user->apellidos;
             }
         } catch (Exception $e) {
             $msj = $e->getMessage();

@@ -121,9 +121,10 @@ class SolicitudController extends Controller
 
             $msj = Solicitud::join('solicitud_usuario_rol_tecnico', 'solicitudes.idSolicitud', '=', 'solicitud_usuario_rol_tecnico.idSolicitud')
                 ->where('solicitud_usuario_rol_tecnico.TecnicoPK', '=', $tecnico[0])
-                ->where('solicitud_usuario_rol_tecnico.estado', '!=', 'Aceptada')
+                ->where('solicitudes.estado', '!=', 'Aceptada')
                 ->select('*')
                 ->get();
+
             $estado = 1;
 
         } catch (Exception $e) {
