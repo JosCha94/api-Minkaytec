@@ -189,7 +189,6 @@ class UsuarioController extends Controller
 
         } catch (Exception $e) {
             $msj = $e->getMessage();
-            // return $msj;
         }
 
         return response()->json([
