@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Cita;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Exception; 
 
 class CitaController extends Controller
@@ -75,6 +76,32 @@ class CitaController extends Controller
     public function show(Cita $cita)
     {
         //
+    }
+
+    public function showCitasTecnico()
+    {
+        $estado = 0;
+        try {
+            $tecnico = Auth::user()->roles->where('nombre', 'Tecnico')->pluck('pivot.idUsuarioRol');;
+
+            $msj = Cita::join('solicitud_usuario_rol_tecnico', 'citas.idSolicitudUsrRol', '=', 'solicitud_usuario_rol_tecnico.idSoliUsrRol')
+            ->join('compendios','compendios.idCita' , '=', 'citas.idCita')
+                ->where('solicitud_usuario_rol_tecnico.TecnicoPK', '=', $tecnico[0])
+                ->select('*','compendios.idCompendio')
+                ->get();
+
+            $estado = 1;
+
+        } catch (Exception $e) {
+            $msj = $e->getMessage();
+            $code = $e->getCode();
+            // $msj = 'No se puede mostrar a las citas por ahora';
+        }
+
+        return response()->json([
+            'estado' => $estado,
+            'message' => $msj
+        ]);
     }
 
     /**
