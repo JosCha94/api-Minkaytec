@@ -14,8 +14,11 @@ class Actividad extends Model
     protected $primaryKey = 'idActividad';
 
     protected $fillable = [
-        'nombreActividad',
-        'descripcion'
+        'CompendioPK',
+        'nombre',
+        'descripcion',
+        'hora_inicio',
+        'hora_fin'
     ];
 
     public $timestamps = true;

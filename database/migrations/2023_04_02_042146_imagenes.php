@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::create('imagenes', function (Blueprint $table) {
             $table->id('idImagen');
             $table->string('imagen_url', 500);
+            $table->string('thumbnail_url', 500);
             $table->unsignedBigInteger('ActividadPK')->nullable();
             $table->timestamps();
 

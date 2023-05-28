@@ -21,6 +21,13 @@ class UsuarioController extends Controller
     //     $this->UserRolController = $usuarioRolController;
     // }
 
+    protected $usuario;
+
+    public function __construct(Usuario $usuario)
+    {
+        $this->usuario = $usuario;
+    }
+
     public function obtenerUsuarios()
     {
         // $usuarios = Usuario::all();

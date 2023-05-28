@@ -39,4 +39,16 @@ class Usuario extends Authenticatable
     {
         return $this->belongsToMany(Rol::class, 'usuario_rol', 'idUsuario', 'idRol')->withPivot('idUsuarioRol','estado');
     }
+    //Funcion para sacar un rol en especifico de un usuario en especifico
+    public function RolUsuario($rol, $idUsuario)
+    {
+        try {
+            $usuariorol=$this->with(['roles' => function ($query) use ($rol) {
+                $query->where('nombre', $rol);
+            }])->findOrFail($idUsuario);
+            return $usuariorol;
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e){
+            return 'El Usuario no existe';
+        }
+    }
 }
